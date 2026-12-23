@@ -54,11 +54,9 @@
     <h3>Daftarkan Wajah (User Baru)</h3>
     <p style="font-size:13px;color:#6b7280;margin:0 0 8px">Ikuti: hadap depan, kiri, kanan. Pastikan wajah jelas & fokus.</p>
     <video id="regVideo" autoplay muted playsinline></video>
-    <div style="margin-top:8px">
-      <span class="angle" id="a1">1. Depan</span>
-      <span class="angle" id="a2">2. Kiri</span>
-      <span class="angle" id="a3">3. Kanan</span>
-    </div>
+  <div style="margin-top:8px">
+    <span class="angle" id="a1">Foto Wajah</span>
+  </div>
     <div class="row" style="margin-top:8px"><button id="btnCapture">Ambil Foto</button></div>
     <label>Peran</label>
     <select id="regRole"><option value="atlet">Atlet</option><option value="pelatih">Pelatih</option></select>
@@ -105,24 +103,21 @@ document.getElementById("btnShowReg").onclick = async () => {
   }
 };
 
-const angleLabels = ["Depan","Kiri","Kanan"];
-const angleIds = ["a1","a2","a3"];
+const angleLabels = [""];
+const angleIds = ["a1"];
 document.getElementById("btnCapture").onclick = async () => {
   const video = document.getElementById("regVideo");
-  if (!video.srcObject) { document.getElementById("regStatus").textContent = "Kamera belum aktif."; return; }
+  if (!video.srcObject) { document.getElementById("regStatus").textContent = "Kamera belum aktif."; document.getElementById("regStatus").className = "status err"; return; }
+  document.getElementById("regStatus").textContent = "Mendeteksi wajah...";
+  document.getElementById("regStatus").className = "status";
   const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
-  if (!det) { document.getElementById("regStatus").textContent = "Wajah tidak terdeteksi. Hadap " + angleLabels[currentAngle]; return; }
-  captured.push(Array.from(det.descriptor));
-  document.getElementById(angleIds[currentAngle]).classList.add("done");
-  currentAngle++;
-  if (currentAngle < 3) {
-    document.getElementById("regStatus").textContent = `Foto ${angleLabels[currentAngle-1]} OK. Sekarang hadap ${angleLabels[currentAngle]}.`;
-    document.getElementById("regStatus").className = "status ok";
-  } else {
-    document.getElementById("regStatus").textContent = "Pendaftaran wajah berhasil. Isi nama lengkap lalu klik Lanjutkan.";
-    document.getElementById("regStatus").className = "status ok";
-    document.getElementById("btnLanjutkan").classList.remove("hidden");
-  }
+  if (!det) { document.getElementById("regStatus").textContent = "Wajah tidak jelas/fokus. Coba lagi."; document.getElementById("regStatus").className = "status err"; return; }
+  captured = [Array.from(det.descriptor)];
+  document.getElementById("a1").classList.add("done");
+  document.getElementById("a1").textContent = "Foto Wajah ✓";
+  document.getElementById("regStatus").textContent = "Wajah terdeteksi. Isi nama lengkap lalu klik Lanjutkan.";
+  document.getElementById("regStatus").className = "status ok";
+  document.getElementById("btnLanjutkan").classList.remove("hidden");
 };
 
 document.getElementById("btnLanjutkan").onclick = async () => {
@@ -147,8 +142,10 @@ document.getElementById("btnLanjutkan").onclick = async () => {
   try {
     const res = await fetch(BACKEND, { method:"POST", body: JSON.stringify({ action:"register", nama:name, role:role, descriptor: avg }) }).then(r=>r.json());
     if (!res.ok) { document.getElementById("regStatus").textContent = res.msg || "Gagal daftar."; document.getElementById("regStatus").className="status err"; return; }
-    document.getElementById("regStatus").textContent = "Terdaftar. Silakan absen.";
+    document.getElementById("regStatus").textContent = "Terdaftar. Mengarahkan...";
     document.getElementById("regStatus").className = "status ok";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setTimeout(() => { window.location.href = role === "pelatih" ? "pelatih.html" : "atlet.html"; }, 1200);
   } catch(e){ document.getElementById("regStatus").textContent = "Gagal daftar: " + e.message; document.getElementById("regStatus").className="status err"; }
 };
 </script>
