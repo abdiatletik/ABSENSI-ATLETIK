@@ -146,10 +146,11 @@ document.getElementById("btnAbsen").onclick = async () => {
 };
 
 function openAbsenModal(t){ document.getElementById("mDetail").textContent = t; document.getElementById("mAbsen").classList.add("open"); }
-function closeAbsenModal(){ document.getElementById("mAbsen").classList.remove("open"); }\n(async () => {
-  await loadModels();
-  await fetchPeople();
-  await loadCoaches();
+function closeAbsenModal(){ document.getElementById("mAbsen").classList.remove("open"); }
+(async () => {
+  try { await loadModels(); } catch(e){ console.warn("model load gagal", e); }
+  try { await fetchPeople(); } catch(e){ console.warn("fetchPeople gagal", e); }
+  try { await loadCoaches(); } catch(e){ console.warn("loadCoaches gagal", e); }
   await autoCam();
 })();
 </script>

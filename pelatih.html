@@ -1,1 +1,158 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Absensi – Abdi Atletik</title><style>  * { box-sizing:border-box; }  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:#f4f6f9; color:#1f2937; min-height:100vh; }  header { background:#2563eb; color:#fff; padding:14px 16px; text-align:center; position:sticky; top:0; z-index:10; }  header h1 { margin:0; font-size:18px; font-weight:700; }  header a { color:#fff; text-decoration:none; font-size:13px; opacity:.9; display:inline-block; margin-bottom:4px; }  .container { max-width:460px; margin:0 auto; padding:16px; }  .card { background:#fff; border-radius:14px; padding:18px; margin-bottom:14px; box-shadow:0 4px 16px rgba(0,0,0,.06); }  .card h3 { margin:0 0 10px; font-size:16px; color:#111827; }  video { width:100%; border-radius:10px; background:#000; }  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }  button { padding:10px 14px; border:none; border-radius:8px; background:#2563eb; color:#fff; cursor:pointer; font-size:14px; font-weight:600; }  button:hover { background:#1d4ed8; }  button.secondary { background:#6b7280; }  button.success { background:#16a34a; }  select, input { width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px; font-size:14px; margin-top:6px; background:#fff; color:#1f2937; }  label { font-weight:600; font-size:12px; margin-top:10px; display:block; color:#6b7280; text-transform:uppercase; letter-spacing:.4px; }  .status { margin-top:8px; font-size:13px; color:#2563eb; min-height:18px; font-weight:500; }  .status.ok { color:#16a34a; }  .status.err { color:#dc2626; }  .hidden { display:none; }  .angle { display:inline-block; padding:5px 10px; border-radius:999px; background:#e5e7eb; margin:4px; font-size:12px; color:#6b7280; }  .angle.done { background:#dcfce7; color:#16a34a; }  .status-chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }  .chip { padding:7px 12px; border-radius:999px; background:#e5e7eb; cursor:pointer; font-size:13px; border:2px solid transparent; }  .chip.active { border-color:#2563eb; background:#dbeafe; color:#1d4ed8; }  p { font-size:13px; color:#6b7280; margin:0 0 8px; }</style></head><body><header>  <a href="index.html">Kembali</a>  <h1>Absensi Pelatih</h1></header><div class="container">  <div class="card" id="absenCard">    <h3>Absen dengan Wajah</h3>    <div style="font-size:22px;font-weight:700;text-align:center;margin-bottom:6px" id="clock">--:--:--</div>    <div style="font-size:13px;color:#6b7280;text-align:center;margin-bottom:10px" id="date"></div>    <video id="video" autoplay muted playsinline></video>    <div class="row">      <button id="btnAbsen" class="secondary">Absen Sekarang</button>    </div>    <label>Nama (auto-deteksi / manual fallback)</label>    <input id="manualName" placeholder="Kosongkan jika wajah dikenali">    <div class="status" id="status"></div>  </div></div><script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script><script>const BACKEND = "https://script.google.com/macros/s/AKfycbxxf-Z3tpn5CmvofgzoRxUjg0zBrN1debqhtw38jS5q0CACZ2RBYLrsNqexdurEf2-m/exec";const MODEL_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model";const ROLE = "pelatih";let labeledDescriptors = [];let regStream = null;let captured = [];let currentAngle = 0;let selectedStatus = "Hadir";async function loadModels() {  await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);  await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);  await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);}async function fetchPeople() {  try {    const r = await fetch(BACKEND + "?action=list&role=" + ROLE).then(x=>x.json());    const all = (r.data||[]).map(x => ({ label: x.nama, descriptor: JSON.parse(x.descriptor) }));    labeledDescriptors = all.map(x => new faceapi.LabeledFaceDescriptors(x.label, [new Float32Array(x.descriptor)]));  } catch(e) {}}async function loadCoaches() {  const sel = document.getElementById("coachSelect");  const list = ["M.SURODIN","ADE FADZLI KURNIAWAN","CANDRA ARI PUSPITA","DE FADZLI KURNIAWAN"];  sel.innerHTML = "";  list.forEach(n => { const o=document.createElement("option"); o.value=n; o.textContent=n; sel.appendChild(o); });}function setStatus(t,type){ const el=document.getElementById("status"); el.textContent=t; el.className="status"+(type?" "+type:""); }function setRegStatus(t,type){ const el=document.getElementById("regStatus"); el.textContent=t; el.className="status"+(type?" "+type:""); }async function autoCam() {  try {    const s2 = await navigator.mediaDevices.getUserMedia({ video: { facingMode:"user" } });    document.getElementById("video").srcObject = s2;    await document.getElementById("video").play();  } catch(e){ setStatus("Gagal kamera: "+e.message, "err"); }}const angleLabels = ["Depan","Kiri","Kanan"];const angleIds = ["a1","a2","a3"];const days = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];const months = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];function tick() {  const d = new Date();  const pad = n => String(n).padStart(2,"0");  const c = document.getElementById("clock"); if (c) c.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;  const dt = document.getElementById("date"); if (dt) dt.textContent = `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;}setInterval(tick,1000); tick();document.getElementById("btnAbsen").onclick = async () => {  const video = document.getElementById("video");  if (!video.srcObject) { setStatus("Kamera belum aktif.", "err"); return; }  setStatus("Mendeteksi wajah...");  const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();  let nama = document.getElementById("manualName").value.trim();  if (det && labeledDescriptors.length > 0) {    const matcher = new faceapi.FaceMatcher(labeledDescriptors, 0.5);    const best = matcher.findBestMatch(det.descriptor);    if (best.label !== "unknown") nama = best.label;  }  if (!nama) { setStatus("Wajah tidak dikenali & nama manual kosong.", "err"); return; }  const pelatih = nama;  const now = new Date();  const hari = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"][now.getDay()];  const jerseyMap = { Senin:"Hitam", Selasa:"Merah", Rabu:"Hitam", Sabtu:"Merah" };  const jersey = jerseyMap[hari] || "-";  const tanggal = now.toISOString().slice(0,10);  const jam = now.toTimeString().slice(0,5);  try {    await fetch(BACKEND, { method:"POST", body: JSON.stringify({ action:"absen", nama, peran:ROLE, pelatih, tanggal, jam, jersey, hari, status: selectedStatus }) });    setStatus(`Absen berhasil: ${nama} — ${selectedStatus} — ${hari} ${jam} (jersey ${jersey}) pelatih ${pelatih}`, "ok");  } catch(e){ setStatus("Gagal kirim: " + e.message, "err"); }};(async () => {  await loadModels();  await fetchPeople();    await autoCam();})();</script></body></html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Absensi – Abdi Atletik</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:#f4f6f9; color:#1f2937; min-height:100vh; }
+  header { background:#2563eb; color:#fff; padding:14px 16px; text-align:center; position:sticky; top:0; z-index:10; }
+  header h1 { margin:0; font-size:18px; font-weight:700; }
+  header a { color:#fff; text-decoration:none; font-size:13px; opacity:.9; display:inline-block; margin-bottom:4px; }
+  .container { max-width:460px; margin:0 auto; padding:16px; }
+  .card { background:#fff; border-radius:14px; padding:18px; margin-bottom:14px; box-shadow:0 4px 16px rgba(0,0,0,.06); }
+  .card h3 { margin:0 0 10px; font-size:16px; color:#111827; }
+  video { width:100%; border-radius:10px; background:#000; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  button { padding:10px 14px; border:none; border-radius:8px; background:#2563eb; color:#fff; cursor:pointer; font-size:14px; font-weight:600; }
+  button:hover { background:#1d4ed8; }
+  button.secondary { background:#6b7280; }
+  button.success { background:#16a34a; }
+  select, input { width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px; font-size:14px; margin-top:6px; background:#fff; color:#1f2937; }
+  label { font-weight:600; font-size:12px; margin-top:10px; display:block; color:#6b7280; text-transform:uppercase; letter-spacing:.4px; }
+  .status { margin-top:8px; font-size:13px; color:#2563eb; min-height:18px; font-weight:500; }
+  .status.ok { color:#16a34a; }
+  .status.err { color:#dc2626; }
+  .hidden { display:none; }
+  .angle { display:inline-block; padding:5px 10px; border-radius:999px; background:#e5e7eb; margin:4px; font-size:12px; color:#6b7280; }
+  .angle.done { background:#dcfce7; color:#16a34a; }
+  .status-chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .chip { padding:7px 12px; border-radius:999px; background:#e5e7eb; cursor:pointer; font-size:13px; border:2px solid transparent; }
+  .chip.active { border-color:#2563eb; background:#dbeafe; color:#1d4ed8; }
+  p { font-size:13px; color:#6b7280; margin:0 0 8px; }
+  .modal { position:fixed; inset:0; background:rgba(15,23,42,.6); display:none; align-items:center; justify-content:center; padding:16px; z-index:1000; }
+  .modal.open { display:flex; }
+  .modal-box { background:#fff; border-radius:14px; padding:20px; width:100%; max-width:420px; text-align:left; }
+  .modal-actions { display:flex; gap:8px; margin-top:12px; }
+  .modal-actions button { flex:1; padding:10px; border:none; border-radius:8px; background:#2563eb; color:#fff; cursor:pointer; font-weight:600; }
+  .modal-actions button.ghost { background:#e5e7eb; color:#1f2937; }
+  @media (max-width:420px){ .container { padding:12px; } }</style>
+</head>
+<body>
+<header>
+  <a href="index.html">Kembali</a>
+  <h1>Absensi Pelatih</h1>
+</header>
+<div class="container">
+
+  <div class="card" id="absenCard">
+    <h3>Absen dengan Wajah</h3>
+    <div style="font-size:22px;font-weight:700;text-align:center;margin-bottom:6px" id="clock">--:--:--</div>
+    <div style="font-size:13px;color:#6b7280;text-align:center;margin-bottom:10px" id="date"></div>
+    <video id="video" autoplay muted playsinline></video>
+    <div class="row">
+      <button id="btnAbsen" class="secondary">Absen Sekarang</button>
+    </div>
+    <label>Nama (auto-deteksi / manual fallback)</label>
+    <input id="manualName" placeholder="Kosongkan jika wajah dikenali">
+    <div class="status" id="status"></div>
+  </div>
+
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
+<script>
+const BACKEND = "https://script.google.com/macros/s/AKfycbxxf-Z3tpn5CmvofgzoRxUjg0zBrN1debqhtw38jS5q0CACZ2RBYLrsNqexdurEf2-m/exec";
+const MODEL_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model";
+const ROLE = "pelatih";
+
+let labeledDescriptors = [];
+let regStream = null;
+let captured = [];
+let currentAngle = 0;
+let selectedStatus = "Hadir";
+
+async function loadModels() {
+  await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+  await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
+  await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+}
+async function fetchPeople() {
+  try {
+    const r = await fetch(BACKEND + "?action=list&role=" + ROLE).then(x=>x.json());
+    const all = (r.data||[]).map(x => ({ label: x.nama, descriptor: JSON.parse(x.descriptor) }));
+    labeledDescriptors = all.map(x => new faceapi.LabeledFaceDescriptors(x.label, [new Float32Array(x.descriptor)]));
+  } catch(e) {}
+}
+function setStatus(t,type){ const el=document.getElementById("status"); el.textContent=t; el.className="status"+(type?" "+type:""); }
+function setRegStatus(t,type){ const el=document.getElementById("regStatus"); el.textContent=t; el.className="status"+(type?" "+type:""); }
+
+async function autoCam() {
+  try {
+    const s2 = await navigator.mediaDevices.getUserMedia({ video: { facingMode:"user" } });
+    document.getElementById("video").srcObject = s2;
+    await document.getElementById("video").play();
+  } catch(e){ setStatus("Gagal kamera: "+e.message, "err"); }
+}
+
+const angleLabels = ["Depan","Kiri","Kanan"];
+const angleIds = ["a1","a2","a3"];
+
+
+
+const days = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+const months = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+function tick() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2,"0");
+  const c = document.getElementById("clock"); if (c) c.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  const dt = document.getElementById("date"); if (dt) dt.textContent = `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+setInterval(tick,1000); tick();
+
+document.getElementById("btnAbsen").onclick = async () => {
+  const video = document.getElementById("video");
+  if (!video.srcObject) { setStatus("Kamera belum aktif.", "err"); return; }
+  setStatus("Mendeteksi wajah...");
+  const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
+  let nama = document.getElementById("manualName").value.trim();
+  if (det && labeledDescriptors.length > 0) {
+    const matcher = new faceapi.FaceMatcher(labeledDescriptors, 0.5);
+    const best = matcher.findBestMatch(det.descriptor);
+    if (best.label !== "unknown") nama = best.label;
+  }
+  if (!nama) { setStatus("Wajah tidak dikenali & nama manual kosong.", "err"); return; }
+  const pelatih = nama;
+  const now = new Date();
+  const hari = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"][now.getDay()];
+  const jerseyMap = { Senin:"Hitam", Selasa:"Merah", Rabu:"Hitam", Sabtu:"Merah" };
+  const jersey = jerseyMap[hari] || "-";
+  const tanggal = now.toISOString().slice(0,10);
+  const jam = now.toTimeString().slice(0,5);
+  try {
+    await fetch(BACKEND, { method:"POST", body: JSON.stringify({ action:"absen", nama, peran:ROLE, pelatih, tanggal, jam, jersey, hari, status: selectedStatus }) });
+    setStatus(`Absen berhasil: ${nama} — ${selectedStatus} — ${hari} ${jam} (jersey ${jersey}) pelatih ${pelatih}`, "ok");
+  } catch(e){ setStatus("Gagal kirim: " + e.message, "err"); }
+};
+
+function openAbsenModal(t){ document.getElementById("mDetail").textContent = t; document.getElementById("mAbsen").classList.add("open"); }
+function closeAbsenModal(){ document.getElementById("mAbsen").classList.remove("open"); }
+(async () => {
+  try { await loadModels(); } catch(e){ console.warn("model load gagal", e); }
+  try { await fetchPeople(); } catch(e){ console.warn("fetchPeople gagal", e); }
+  await autoCam();
+})();
+</script>
+<div class="modal" id="mAbsen">
+  <div class="modal-box">
+    <h3>Konfirmasi Absensi</h3>
+    <p id="mDetail"></p>
+    <div class="modal-actions">
+      <button class="ghost" onclick="closeAbsenModal()">Batal</button>
+      <button id="mConfirm">Konfirmasi</button>
+    </div>
+  </div>
+</div></body>
+</html>
