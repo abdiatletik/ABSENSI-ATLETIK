@@ -3,56 +3,55 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Abdi Atletik - Admin</title>
+<title>Admin – Abdi Atletik</title>
 <style>
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:#f4f6f9; color:#1f2937; min-height:100vh; }
-  header { background:#2563eb; color:#fff; padding:14px 16px; text-align:center; }
-  header h1 { margin:0; font-size:18px; font-weight:700; }
-  header a { color:#fff; text-decoration:none; font-size:13px; opacity:.9; display:inline-block; margin-bottom:4px; }
+  header { background:linear-gradient(90deg,#000000,#facc15); color:#000; padding:14px 16px; text-align:center; position:sticky; top:0; z-index:10; }
+  header h1 { margin:0; font-size:18px; font-weight:700; color:#000; }
   .container { max-width:1100px; margin:0 auto; padding:16px; }
   .card { background:#fff; border-radius:14px; padding:18px; margin-bottom:14px; box-shadow:0 4px 16px rgba(0,0,0,.06); }
-  .card h3 { margin:0 0 10px; font-size:16px; color:#111827; }
-  .filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-bottom:12px; }
+  .card h3 { margin:0 0 12px; font-size:16px; color:#111827; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  button { padding:9px 14px; border:none; border-radius:8px; background:#facc15; color:#000; cursor:pointer; font-weight:700; font-size:13px; margin:4px 2px; }
+  button:hover { background:#eab308; }
+  button.danger { background:#dc2626; color:#fff; }
+  button.danger:hover { background:#b91c1c; }
+  button.secondary { background:#e5e7eb; color:#000; }
   select, input { width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px; font-size:13px; background:#fff; color:#1f2937; }
-  button { padding:9px 14px; border:none; border-radius:8px; background:#2563eb; color:#fff; cursor:pointer; font-weight:600; font-size:13px; margin:4px 2px; }
-  button:hover { background:#1d4ed8; }
-  button.danger { background:#dc2626; }
-  button.secondary { background:#6b7280; }
   table { width:100%; border-collapse:collapse; font-size:12px; }
   th,td { border:1px solid #e5e7eb; padding:7px; text-align:left; }
-  th { background:#2563eb; color:#fff; position:sticky; top:0; }
-  tr:hover td { background:#f3f4f6; }
+  th { background:#facc15; color:#000; font-weight:700; position:sticky; top:0; }
+  tr:hover td { background:#fef3c7; }
   .table-wrap { max-height:420px; overflow:auto; border-radius:10px; }
   .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; margin-bottom:12px; }
-  .stat { background:#eff6ff; border-radius:10px; padding:12px; text-align:center; }
-  .stat b { display:block; font-size:22px; color:#2563eb; }
+  .stat { background:#fef3c7; border-radius:10px; padding:12px; text-align:center; }
+  .stat b { display:block; font-size:22px; color:#000; }
   .stat span { font-size:11px; color:#6b7280; }
-  .row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
-  a { color:#2563eb; text-decoration:none; font-weight:600; }
+  .filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-bottom:12px; }
+  .badge { display:inline-block; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700; }
+  .badge.Hadir { background:#dcfce7; color:#16a34a; }
+  .badge.Izin { background:#fef3c7; color:#ca8a04; }
+  .badge.Sakit { background:#fee2e2; color:#dc2626; }
+  .badge.Alfa { background:#fee2e2; color:#dc2626; }
+  a { color:#000; text-decoration:none; font-weight:700; }
   @media (max-width:600px){ table { font-size:10px; } }
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-<div id="loginBox" style="max-width:360px;margin:80px auto;background:#fff;border-radius:14px;padding:24px;box-shadow:0 4px 16px rgba(0,0,0,.08);text-align:center">
-  <h2 style="margin:0 0 12px">Login Admin</h2>
-  <input id="lu" placeholder="Username" style="width:100%;padding:10px;margin:6px 0;border:1px solid #d1d5db;border-radius:8px">
-  <input id="lp" type="password" placeholder="Password" style="width:100%;padding:10px;margin:6px 0;border:1px solid #d1d5db;border-radius:8px">
-  <button onclick="doLogin()" style="width:100%;margin-top:10px">Masuk</button>
-  <div id="lerr" style="color:#dc2626;margin-top:8px;font-size:13px"></div>
-</div>
-<div id="adminContent" style="display:none">
-  <a href="index.html">← Kembali</a>
+<header>
   <h1>⚙️ Dashboard Admin</h1>
 </header>
 <div class="container">
+  <div style="text-align:right;margin-bottom:10px">
+    <a href="index.html" style="text-decoration:none;background:#facc15;color:#000;padding:6px 12px;border-radius:8px;font-weight:700">← Kembali</a>
+  </div>
+
   <div class="card">
     <div class="row">
       <button onclick="loadAll()">🔄 Refresh</button>
       <button onclick="exportCSV()">⬇️ Export CSV</button>
-      <button class="danger" onclick="deleteFiltered()">🗑️ Hapus Data Terfilter</button>
+      <button class="danger" onclick="deleteFiltered()">🗑️ Hapus Terfilter</button>
     </div>
     <div class="stats" id="stats"></div>
     <div class="filters">
@@ -68,19 +67,29 @@
   </div>
 
   <div class="card">
+    <h3>Pengaturan Sesi Latihan</h3>
+    <div class="row" style="margin-bottom:8px">
+      <button onclick="openSesi()" style="background:#16a34a;color:#fff">Buka Sesi</button>
+      <button onclick="closeSesi()" class="danger">Tutup Sesi</button>
+      <span id="sesiInfo" style="margin-left:8px;font-size:13px;color:#6b7280"></span>
+    </div>
+    <p style="font-size:12px;color:#6b7280;margin-top:4px">Saat sesi ditutup, atlet terdaftar yang belum absen otomatis ditandai Alfa.</p>
+  </div>
+
+  <div class="card">
     <h3>Atlet Terdaftar</h3>
     <div class="table-wrap"><table id="tblAtlet"><thead><tr><th>ID</th><th>Nama</th><th>Aksi</th></tr></thead><tbody></tbody></table></div>
     <h3 style="margin-top:14px">Pelatih Terdaftar</h3>
-    <div class="table-wrap"><table id="tblPelatih"><thead><tr><th>ID</th><th>Nama</th><th>Aksi</th></tr></thead><tbody></table></div>
+    <div class="table-wrap"><table id="tblPelatih"><thead><tr><th>ID</th><th>Nama</th><th>Aksi</th></tr></thead><tbody></tbody></table></div>
   </div>
 </div>
+
 <script>
 const BACKEND = "https://script.google.com/macros/s/AKfycbxxf-Z3tpn5CmvofgzoRxUjg0zBrN1debqhtw38jS5q0CACZ2RBYLrsNqexdurEf2-m/exec";
 let allData = [];
 let atletData = [];
 let pelatihData = [];
 
-// populate month/year
 (function(){
   const mSel = document.getElementById("fMonth");
   const months = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
@@ -91,15 +100,20 @@ let pelatihData = [];
 })();
 
 async function loadAll() {
-  const [a,p,b] = await Promise.all([
+  const [a,p,b,s] = await Promise.all([
     fetch(BACKEND+"?action=list&role=atlet").then(r=>r.json()),
     fetch(BACKEND+"?action=list&role=pelatih").then(r=>r.json()),
-    fetch(BACKEND+"?action=absensi").then(r=>r.json())
+    fetch(BACKEND+"?action=absensi").then(r=>r.json()),
+    fetch(BACKEND+"?action=sesi").then(r=>r.json())
   ]);
   atletData = a.data||[];
   pelatihData = p.data||[];
   allData = b.data||[];
   renderAtlet(); renderPelatih(); applyFilters();
+  const info = document.getElementById("sesiInfo");
+  const openSes = (s.data||[]).filter(x=>x.status==="Buka");
+  info.textContent = openSes.length ? "Sesi sedang BUKA" : "Sesi TUTUP";
+  info.style.color = openSes.length ? "#16a34a" : "#dc2626";
 }
 
 function renderAtlet() {
@@ -128,9 +142,9 @@ function filtered() {
 function applyFilters() {
   const data = filtered();
   document.querySelector("#tblAbsen tbody").innerHTML = data.map(x=>`<tr>
-    <td>${x.nama}</td><td>${x.peran}</td><td>${x.pelatih}</td><td>${x.tanggal}</td><td>${x.jam}</td><td>${x.jersey}</td><td>${x.hari}</td><td>${x.status}</td>
+    <td>${x.nama}</td><td>${x.peran}</td><td>${x.pelatih}</td><td>${x.tanggal}</td><td>${x.jam}</td><td>${x.jersey}</td><td>${x.hari}</td>
+    <td><span class="badge ${x.status}">${x.status}</span></td>
     <td><button class="danger" onclick="delAbsen('${x.id}')">Hapus</button></td></tr>`).join("");
-  // stats
   const counts = { Hadir:0, Izin:0, Sakit:0, Alfa:0 };
   data.forEach(x => { if (counts[x.status]!=null) counts[x.status]++; });
   document.getElementById("stats").innerHTML = Object.keys(counts).map(k=>`<div class="stat"><b>${counts[k]}</b><span>${k}</span></div>`).join("") + `<div class="stat"><b>${data.length}</b><span>Total</span></div>`;
@@ -154,9 +168,7 @@ async function deleteFiltered() {
   const data = filtered();
   if (!data.length) { alert("Tidak ada data terfilter."); return; }
   if (!confirm(`Hapus ${data.length} data absensi terfilter?`)) return;
-  for (const x of data) {
-    await fetch(BACKEND, { method:"POST", body: JSON.stringify({ action:"delete", id: x.id }) });
-  }
+  for (const x of data) await fetch(BACKEND, { method:"POST", body: JSON.stringify({ action:"delete", id: x.id }) });
   const ids = new Set(data.map(x=>x.id));
   allData = allData.filter(x=>!ids.has(x.id));
   applyFilters();
@@ -169,18 +181,16 @@ function exportCSV() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a"); a.href = url; a.download = "absensi.csv"; a.click();
 }
-function doLogin() {
-  const u = document.getElementById("lu").value.trim();
-  const p = document.getElementById("lp").value.trim();
-  if (u === "admin123" && p === "atletik2026") {
-    document.getElementById("loginBox").style.display = "none";
-    document.getElementById("adminContent").style.display = "block";
-    loadAll();
-  } else {
-    document.getElementById("lerr").textContent = "Username/password salah.";
-  }
+async function openSesi(){
+  await fetch(BACKEND, { method:"POST", body: JSON.stringify({ action:"opensesi" }) });
+  loadAll();
 }
+async function closeSesi(){
+  if(!confirm("Tutup sesi latihan? Atlet yang belum absen akan menjadi Alfa.")) return;
+  await fetch(BACKEND, { method:"POST", body: JSON.stringify({ action:"closesesi" }) });
+  loadAll();
+}
+loadAll();
 </script>
-</div>
 </body>
 </html>
