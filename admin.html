@@ -1,65 +1,160 @@
 <!DOCTYPE html>
 <html lang="id">
-<html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Abdi Atletik - Admin</title>
 <style>
-  :root { --primary:#6366f1; --primary-2:#8b5cf6; --bg:#0f172a; --card:rgba(30,41,59,.7); --text:#e2e8f0; --muted:#94a3b8; }
+  :root { --primary:#6366f1; --primary-2:#8b5cf6; --bg:#0f172a; --card:rgba(30,41,59,.7); --text:#e2e8f0; --muted:#94a3b8; --accent:#22d3ee; --danger:#f87171; }
   body { margin:0; font-family:'Inter',system-ui,Arial,sans-serif; background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 50%,#0f172a 100%); color:var(--text); min-height:100vh; }
-  header { background:linear-gradient(90deg,var(--primary),var(--primary-2)); color:#fff; padding:20px; text-align:center; box-shadow:0 4px 20px rgba(99,102,241,.4); }
-  header h1 { margin:0; font-size:22px; font-weight:700; }
-  .container { max-width:960px; margin:0 auto; padding:20px 16px; }
-  .card { background:var(--card); border:1px solid rgba(148,163,184,.15); border-radius:18px; padding:20px; margin-bottom:18px; box-shadow:0 8px 32px rgba(0,0,0,.3); backdrop-filter:blur(12px); }
-  table { width:100%; border-collapse:collapse; font-size:13px; }
-  th,td { border:1px solid rgba(148,163,184,.15); padding:8px; text-align:left; }
-  th { background:rgba(99,102,241,.2); color:#fff; }
+  header { background:linear-gradient(90deg,var(--primary),var(--primary-2)); color:#fff; padding:16px; text-align:center; box-shadow:0 4px 20px rgba(99,102,241,.4); }
+  header h1 { margin:0; font-size:20px; font-weight:700; }
+  header a { color:#fff; text-decoration:none; font-size:13px; opacity:.85; }
+  .container { max-width:1100px; margin:0 auto; padding:16px; }
+  .card { background:var(--card); border:1px solid rgba(148,163,184,.15); border-radius:18px; padding:18px; margin-bottom:16px; box-shadow:0 8px 32px rgba(0,0,0,.3); backdrop-filter:blur(12px); }
+  .card h3 { margin:0 0 10px; font-size:16px; }
+  .filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-bottom:12px; }
+  select, input { width:100%; padding:10px; border:1px solid rgba(148,163,184,.25); border-radius:10px; font-size:13px; background:rgba(15,23,42,.6); color:var(--text); }
+  button { padding:9px 14px; border:none; border-radius:10px; background:linear-gradient(135deg,var(--primary),var(--primary-2)); color:#fff; cursor:pointer; font-weight:600; font-size:13px; margin:4px 2px; }
+  button.danger { background:linear-gradient(135deg,#ef4444,#dc2626); }
+  button.secondary { background:linear-gradient(135deg,#475569,#334155); }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th,td { border:1px solid rgba(148,163,184,.15); padding:7px; text-align:left; }
+  th { background:rgba(99,102,241,.25); color:#fff; position:sticky; top:0; }
   tr:hover td { background:rgba(99,102,241,.08); }
-  button { padding:10px 14px; border:none; border-radius:12px; background:linear-gradient(135deg,var(--primary),var(--primary-2)); color:#fff; cursor:pointer; font-weight:600; margin:4px; transition:transform .15s; }
-  button:hover { transform:translateY(-1px); }
-  .row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
-  a { color:#22d3ee; text-decoration:none; font-weight:600; }
-  @media (max-width:600px){ table { font-size:11px; } }
+  .table-wrap { max-height:420px; overflow:auto; border-radius:10px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; margin-bottom:12px; }
+  .stat { background:rgba(99,102,241,.12); border-radius:12px; padding:12px; text-align:center; }
+  .stat b { display:block; font-size:22px; color:var(--accent); }
+  .stat span { font-size:11px; color:var(--muted); }
+  @media (max-width:600px){ table { font-size:10px; } }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <header>
-  <img src="logo.png" alt="Abdi Atletik" style="height:40px;vertical-align:middle;margin-right:8px" onerror="this.style.display='none'">
-  <h1 style="display:inline-block;vertical-align:middle">⚙️ Abdi Atletik - Admin</h1>
+  <a href="index.html">← Kembali</a>
+  <h1>⚙️ Dashboard Admin</h1>
 </header>
 <div class="container">
   <div class="card">
     <div class="row">
-      <button onclick="loadAll()">Refresh Data</button>
-      <button onclick="exportCSV()">Export Absensi CSV</button>
+      <button onclick="loadAll()">🔄 Refresh</button>
+      <button onclick="exportCSV()">⬇️ Export CSV</button>
+      <button class="danger" onclick="deleteFiltered()">🗑️ Hapus Data Terfilter</button>
     </div>
-    <h3>Atlet Terdaftar</h3>
-    <table id="tblAtlet"><thead><tr><th>ID</th><th>Nama</th></tr></thead><tbody></tbody></table>
-    <h3>Pelatih Terdaftar</h3>
-    <table id="tblPelatih"><thead><tr><th>ID</th><th>Nama</th></tr></thead><tbody></tbody></table>
-    <h3>Riwayat Absensi</h3>
-    <table id="tblAbsen"><thead><tr><th>Nama</th><th>Peran</th><th>Pelatih</th><th>Tanggal</th><th>Jam</th><th>Jersey</th><th>Hari</th></tr></thead><tbody></tbody></table>
+    <div class="stats" id="stats"></div>
+    <div class="filters">
+      <input id="fDate" type="date">
+      <select id="fMonth"><option value="">Semua Bulan</option></select>
+      <select id="fYear"><option value="">Semua Tahun</option></select>
+      <select id="fRole"><option value="">Semua Role</option><option value="atlet">Atlet</option><option value="pelatih">Pelatih</option></select>
+      <select id="fStatus"><option value="">Semua Status</option><option>Hadir</option><option>Izin</option><option>Sakit</option><option>Alfa</option></select>
+    </div>
+    <div class="table-wrap">
+      <table id="tblAbsen"><thead><tr><th>Nama</th><th>Role</th><th>Pelatih</th><th>Tanggal</th><th>Jam</th><th>Jersey</th><th>Hari</th><th>Status</th><th>Aksi</th></tr></thead><tbody></tbody></table>
+    </div>
   </div>
-  <div class="card"><a href="index.html">← Kembali ke Absensi</a></div>
+
+  <div class="card">
+    <h3>Atlet Terdaftar</h3>
+    <div class="table-wrap"><table id="tblAtlet"><thead><tr><th>ID</th><th>Nama</th><th>Aksi</th></tr></thead><tbody></tbody></table></div>
+    <h3 style="margin-top:14px">Pelatih Terdaftar</h3>
+    <div class="table-wrap"><table id="tblPelatih"><thead><tr><th>ID</th><th>Nama</th><th>Aksi</th></tr></thead><tbody></table></div>
+  </div>
 </div>
 <script>
 const BACKEND = "https://script.google.com/macros/s/AKfycbxxf-Z3tpn5CmvofgzoRxUjg0zBrN1debqhtw38jS5q0CACZ2RBYLrsNqexdurEf2-m/exec";
-let absenData = [];
+let allData = [];
+let atletData = [];
+let pelatihData = [];
+
+// populate month/year
+(function(){
+  const mSel = document.getElementById("fMonth");
+  const months = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+  months.forEach((m,i)=>{ const o=document.createElement("option"); o.value=i+1; o.textContent=m; mSel.appendChild(o); });
+  const ySel = document.getElementById("fYear");
+  const y = new Date().getFullYear();
+  for (let i=y-2; i<=y+1; i++){ const o=document.createElement("option"); o.value=i; o.textContent=i; ySel.appendChild(o); }
+})();
+
 async function loadAll() {
-  const a = await fetch(BACKEND + "?action=list&role=atlet").then(r=>r.json());
-  const p = await fetch(BACKEND + "?action=list&role=pelatih").then(r=>r.json());
-  const b = await fetch(BACKEND + "?action=absensi").then(r=>r.json());
-  document.querySelector("#tblAtlet tbody").innerHTML = (a.data||[]).map(x=>`<tr><td>${x.id}</td><td>${x.nama}</td></tr>`).join("");
-  document.querySelector("#tblPelatih tbody").innerHTML = (p.data||[]).map(x=>`<tr><td>${x.id}</td><td>${x.nama}</td></tr>`).join("");
-  absenData = b.data||[];
-  document.querySelector("#tblAbsen tbody").innerHTML = absenData.map(x=>`<tr><td>${x.nama}</td><td>${x.peran}</td><td>${x.pelatih}</td><td>${x.tanggal}</td><td>${x.jam}</td><td>${x.jersey}</td><td>${x.hari}</td></tr>`).join("");
+  const [a,p,b] = await Promise.all([
+    fetch(BACKEND+"?action=list&role=atlet").then(r=>r.json()),
+    fetch(BACKEND+"?action=list&role=pelatih").then(r=>r.json()),
+    fetch(BACKEND+"?action=absensi").then(r=>r.json())
+  ]);
+  atletData = a.data||[];
+  pelatihData = p.data||[];
+  allData = b.data||[];
+  renderAtlet(); renderPelatih(); applyFilters();
+}
+
+function renderAtlet() {
+  document.querySelector("#tblAtlet tbody").innerHTML = atletData.map(x=>`<tr><td>${x.id.slice(0,8)}</td><td>${x.nama}</td><td><button class="danger" onclick="delPerson('${x.id}','atlet')">Hapus</button></td></tr>`).join("");
+}
+function renderPelatih() {
+  document.querySelector("#tblPelatih tbody").innerHTML = pelatihData.map(x=>`<tr><td>${x.id.slice(0,8)}</td><td>${x.nama}</td><td><button class="danger" onclick="delPerson('${x.id}','pelatih')">Hapus</button></td></tr>`).join("");
+}
+
+function filtered() {
+  const date = document.getElementById("fDate").value;
+  const month = document.getElementById("fMonth").value;
+  const year = document.getElementById("fYear").value;
+  const role = document.getElementById("fRole").value;
+  const status = document.getElementById("fStatus").value;
+  return allData.filter(x => {
+    if (date && x.tanggal !== date) return false;
+    if (month && new Date(x.tanggal).getMonth()+1 != month) return false;
+    if (year && new Date(x.tanggal).getFullYear() != year) return false;
+    if (role && x.peran !== role) return false;
+    if (status && x.status !== status) return false;
+    return true;
+  });
+}
+
+function applyFilters() {
+  const data = filtered();
+  document.querySelector("#tblAbsen tbody").innerHTML = data.map(x=>`<tr>
+    <td>${x.nama}</td><td>${x.peran}</td><td>${x.pelatih}</td><td>${x.tanggal}</td><td>${x.jam}</td><td>${x.jersey}</td><td>${x.hari}</td><td>${x.status}</td>
+    <td><button class="danger" onclick="delAbsen('${x.id}')">Hapus</button></td></tr>`).join("");
+  // stats
+  const counts = { Hadir:0, Izin:0, Sakit:0, Alfa:0 };
+  data.forEach(x => { if (counts[x.status]!=null) counts[x.status]++; });
+  document.getElementById("stats").innerHTML = Object.keys(counts).map(k=>`<div class="stat"><b>${counts[k]}</b><span>${k}</span></div>`).join("") + `<div class="stat"><b>${data.length}</b><span>Total</span></div>`;
+}
+
+document.querySelectorAll(".filters select, .filters input").forEach(el => el.addEventListener("change", applyFilters));
+
+async function delAbsen(id) {
+  if (!confirm("Hapus data absensi ini?")) return;
+  await fetch(BACKEND, { method:"POST", body: JSON.stringify({ action:"delete", id }) });
+  allData = allData.filter(x=>x.id!==id);
+  applyFilters();
+}
+async function delPerson(id, role) {
+  if (!confirm("Hapus orang ini?")) return;
+  await fetch(BACKEND, { method:"POST", body: JSON.stringify({ action:"deleteperson", id, role }) });
+  if (role==="atlet") atletData = atletData.filter(x=>x.id!==id); else pelatihData = pelatihData.filter(x=>x.id!==id);
+  renderAtlet(); renderPelatih();
+}
+async function deleteFiltered() {
+  const data = filtered();
+  if (!data.length) { alert("Tidak ada data terfilter."); return; }
+  if (!confirm(`Hapus ${data.length} data absensi terfilter?`)) return;
+  for (const x of data) {
+    await fetch(BACKEND, { method:"POST", body: JSON.stringify({ action:"delete", id: x.id }) });
+  }
+  const ids = new Set(data.map(x=>x.id));
+  allData = allData.filter(x=>!ids.has(x.id));
+  applyFilters();
 }
 function exportCSV() {
-  let csv = "Nama,Peran,Pelatih,Tanggal,Jam,Jersey,Hari\n";
-  absenData.forEach(x => { csv += `"${x.nama}","${x.peran}","${x.pelatih}","${x.tanggal}","${x.jam}","${x.jersey}","${x.hari}"\n`; });
+  const data = filtered();
+  let csv = "Nama,Role,Pelatih,Tanggal,Jam,Jersey,Hari,Status\n";
+  data.forEach(x => { csv += `"${x.nama}","${x.peran}","${x.pelatih}","${x.tanggal}","${x.jam}","${x.jersey}","${x.hari}","${x.status}"\n`; });
   const blob = new Blob([csv], {type:"text/csv"});
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a"); a.href = url; a.download = "absensi.csv"; a.click();
