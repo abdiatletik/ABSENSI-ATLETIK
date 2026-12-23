@@ -42,6 +42,8 @@
 
   <div class="card" id="absenCard">
     <h3>Absen dengan Wajah</h3>
+    <div style="font-size:22px;font-weight:700;text-align:center;margin-bottom:6px" id="clock">--:--:--</div>
+    <div style="font-size:13px;color:#6b7280;text-align:center;margin-bottom:10px" id="date"></div>
     <video id="video" autoplay muted playsinline></video>
     <div class="row">
       <button id="btnAbsen" class="secondary">Absen Sekarang</button>
@@ -50,13 +52,6 @@
     <input id="manualName" placeholder="Kosongkan jika wajah dikenali">
     <label>Pilih Pelatih (yang tersedia)</label>
     <select id="coachSelect"></select>
-    <label>Status Kehadiran</label>
-    <div class="status-chips" id="statusChips">
-      <div class="chip active" data-status="Hadir">Hadir</div>
-      <div class="chip" data-status="Izin">Izin</div>
-      <div class="chip" data-status="Sakit">Sakit</div>
-      <div class="chip" data-status="Alfa">Alfa</div>
-    </div>
     <div class="status" id="status"></div>
   </div>
 
@@ -162,13 +157,15 @@ document.getElementById("btnLanjutkan").onclick = async () => {
   } catch(e){ setRegStatus("Gagal daftar: " + e.message, "err"); }
 };
 
-document.querySelectorAll("#statusChips .chip").forEach(c => {
-  c.onclick = () => {
-    document.querySelectorAll("#statusChips .chip").forEach(x=>x.classList.remove("active"));
-    c.classList.add("active");
-    selectedStatus = c.dataset.status;
-  };
-});
+const days = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+const months = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+function tick() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2,"0");
+  const c = document.getElementById("clock"); if (c) c.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  const dt = document.getElementById("date"); if (dt) dt.textContent = `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+setInterval(tick,1000); tick();
 
 document.getElementById("btnAbsen").onclick = async () => {
   const video = document.getElementById("video");

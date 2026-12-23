@@ -36,7 +36,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-<header>
+<div id="loginBox" style="max-width:360px;margin:80px auto;background:#fff;border-radius:14px;padding:24px;box-shadow:0 4px 16px rgba(0,0,0,.08);text-align:center">
+  <h2 style="margin:0 0 12px">Login Admin</h2>
+  <input id="lu" placeholder="Username" style="width:100%;padding:10px;margin:6px 0;border:1px solid #d1d5db;border-radius:8px">
+  <input id="lp" type="password" placeholder="Password" style="width:100%;padding:10px;margin:6px 0;border:1px solid #d1d5db;border-radius:8px">
+  <button onclick="doLogin()" style="width:100%;margin-top:10px">Masuk</button>
+  <div id="lerr" style="color:#dc2626;margin-top:8px;font-size:13px"></div>
+</div>
+<div id="adminContent" style="display:none">
   <a href="index.html">← Kembali</a>
   <h1>⚙️ Dashboard Admin</h1>
 </header>
@@ -162,7 +169,18 @@ function exportCSV() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a"); a.href = url; a.download = "absensi.csv"; a.click();
 }
-loadAll();
+function doLogin() {
+  const u = document.getElementById("lu").value.trim();
+  const p = document.getElementById("lp").value.trim();
+  if (u === "admin123" && p === "atletik2026") {
+    document.getElementById("loginBox").style.display = "none";
+    document.getElementById("adminContent").style.display = "block";
+    loadAll();
+  } else {
+    document.getElementById("lerr").textContent = "Username/password salah.";
+  }
+}
 </script>
+</div>
 </body>
 </html>

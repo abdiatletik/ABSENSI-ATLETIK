@@ -6,18 +6,32 @@
 <title>Absensi – Abdi Atletik</title>
 <style>
   * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:#f4f6f9; color:#1f2937; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
-  .wrap { max-width:420px; width:100%; background:#fff; border-radius:16px; padding:28px 24px; box-shadow:0 8px 24px rgba(0,0,0,.08); text-align:center; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:#f4f6f9; color:#1f2937; min-height:100vh; padding:20px; }
+  .wrap { max-width:480px; margin:0 auto; background:#fff; border-radius:16px; padding:28px 24px; box-shadow:0 8px 24px rgba(0,0,0,.08); text-align:center; }
   .logo-box { display:inline-block; background:#facc15; padding:10px 14px; border-radius:12px; margin-bottom:10px; }
   .logo { height:50px; display:block; }
   h1 { font-size:22px; margin:0 0 4px; color:#111827; }
   .sub { color:#6b7280; font-size:14px; margin:0 0 18px; }
-  .clock { font-size:20px; font-weight:600; color:#111827; margin:0 0 22px; letter-spacing:1px; }
-  .btns { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
-  .btn { flex:1; min-width:120px; padding:14px 12px; border:none; border-radius:10px; background:#facc15; color:#1f2937; font-size:15px; font-weight:700; cursor:pointer; text-decoration:none; display:inline-block; }
+  .clock-box { margin:0 0 24px; }
+  .clock { font-size:34px; font-weight:700; color:#111827; letter-spacing:2px; }
+  .date { font-size:15px; color:#6b7280; margin-top:4px; }
+  .btns { display:grid; gap:12px; }
+  .btn { padding:16px 12px; border:none; border-radius:10px; background:#facc15; color:#1f2937; font-size:16px; font-weight:700; cursor:pointer; text-decoration:none; display:block; }
   .btn:hover { background:#eab308; }
   .btn.admin { background:#111827; color:#facc15; }
-  footer { margin-top:18px; font-size:12px; color:#9ca3af; }
+  .reg { text-align:left; margin-top:20px; }
+  .reg h3 { font-size:16px; margin:0 0 8px; }
+  video { width:100%; border-radius:10px; background:#000; margin-top:8px; }
+  input, select { width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px; font-size:14px; margin-top:6px; }
+  label { font-weight:600; font-size:12px; margin-top:10px; display:block; color:#6b7280; text-transform:uppercase; letter-spacing:.4px; }
+  .status { margin-top:8px; font-size:13px; color:#2563eb; min-height:18px; font-weight:500; }
+  .status.ok { color:#16a34a; }
+  .status.err { color:#dc2626; }
+  .angle { display:inline-block; padding:5px 10px; border-radius:999px; background:#e5e7eb; margin:4px; font-size:12px; color:#6b7280; }
+  .angle.done { background:#dcfce7; color:#16a34a; }
+  button { padding:10px 14px; border:none; border-radius:8px; background:#2563eb; color:#fff; cursor:pointer; font-size:14px; font-weight:600; margin-top:8px; }
+  .hidden { display:none; }
+  footer { margin-top:18px; font-size:12px; color:#9ca3af; text-align:center; }
 </style>
 </head>
 <body>
@@ -25,26 +39,118 @@
   <div class="logo-box"><img src="logo.png" alt="Abdi Atletik" class="logo" onerror="this.parentElement.style.display='none'"></div>
   <h1>Absensi – Abdi Atletik</h1>
   <p class="sub">Pilih peran, kamera akan langsung menyala.</p>
-  <div class="clock" id="clock">--:--:--</div>
+  <div class="clock-box">
+    <div class="clock" id="clock">--:--:--</div>
+    <div class="date" id="date"></div>
+  </div>
   <div class="btns">
     <a class="btn" href="atlet.html">Atlet</a>
     <a class="btn" href="pelatih.html">Pelatih</a>
+    <button class="btn" id="btnShowReg" style="width:100%">Daftarkan Wajah</button>
+    <a class="btn admin" href="admin.html">Admin</a>
   </div>
-  <div style="margin-top:10px">
-    <a class="btn admin" href="admin.html" style="min-width:100%">Admin</a>
+
+  <div class="reg hidden" id="regSection">
+    <h3>Daftarkan Wajah (User Baru)</h3>
+    <p style="font-size:13px;color:#6b7280;margin:0 0 8px">Ikuti: hadap depan, kiri, kanan. Pastikan wajah jelas & fokus.</p>
+    <video id="regVideo" autoplay muted playsinline></video>
+    <div style="margin-top:8px">
+      <span class="angle" id="a1">1. Depan</span>
+      <span class="angle" id="a2">2. Kiri</span>
+      <span class="angle" id="a3">3. Kanan</span>
+    </div>
+    <div class="row" style="margin-top:8px"><button id="btnCapture">Ambil Foto</button></div>
+    <label>Peran</label>
+    <select id="regRole"><option value="atlet">Atlet</option><option value="pelatih">Pelatih</option></select>
+    <label>Nama Lengkap</label>
+    <input id="regName" placeholder="contoh: Budi Santoso">
+    <div class="row"><button id="btnLanjutkan" class="hidden" style="background:#16a34a">Lanjutkan</button></div>
+    <div class="status" id="regStatus"></div>
   </div>
   <footer>© 2026 Abdi Atletik. All rights reserved.</footer>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
 <script>
+const BACKEND = "https://script.google.com/macros/s/AKfycbxxf-Z3tpn5CmvofgzoRxUjg0zBrN1debqhtw38jS5q0CACZ2RBYLrsNqexdurEf2-m/exec";
+const MODEL_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model";
+let regStream = null, captured = [], currentAngle = 0;
+
 const days = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
 const months = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 function tick() {
   const d = new Date();
   const pad = n => String(n).padStart(2,"0");
   document.getElementById("clock").textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-  document.title = `${pad(d.getHours())}:${pad(d.getMinutes())} — Absensi Abdi Atletik`;
+  document.getElementById("date").textContent = `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
 }
 setInterval(tick,1000); tick();
+
+async function loadModels() {
+  await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+  await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
+  await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+}
+
+document.getElementById("btnShowReg").onclick = async () => {
+  const sec = document.getElementById("regSection");
+  sec.classList.toggle("hidden");
+  if (!sec.classList.contains("hidden") && !regStream) {
+    try {
+      regStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode:"user" } });
+      document.getElementById("regVideo").srcObject = regStream;
+      await document.getElementById("regVideo").play();
+      await loadModels();
+    } catch(e){ document.getElementById("regStatus").textContent = "Gagal kamera: "+e.message; }
+  }
+};
+
+const angleLabels = ["Depan","Kiri","Kanan"];
+const angleIds = ["a1","a2","a3"];
+document.getElementById("btnCapture").onclick = async () => {
+  const video = document.getElementById("regVideo");
+  if (!video.srcObject) { document.getElementById("regStatus").textContent = "Kamera belum aktif."; return; }
+  const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
+  if (!det) { document.getElementById("regStatus").textContent = "Wajah tidak terdeteksi. Hadap " + angleLabels[currentAngle]; return; }
+  captured.push(Array.from(det.descriptor));
+  document.getElementById(angleIds[currentAngle]).classList.add("done");
+  currentAngle++;
+  if (currentAngle < 3) {
+    document.getElementById("regStatus").textContent = `Foto ${angleLabels[currentAngle-1]} OK. Sekarang hadap ${angleLabels[currentAngle]}.`;
+    document.getElementById("regStatus").className = "status ok";
+  } else {
+    document.getElementById("regStatus").textContent = "Pendaftaran wajah berhasil. Isi nama lengkap lalu klik Lanjutkan.";
+    document.getElementById("regStatus").className = "status ok";
+    document.getElementById("btnLanjutkan").classList.remove("hidden");
+  }
+};
+
+document.getElementById("btnLanjutkan").onclick = async () => {
+  const name = document.getElementById("regName").value.trim();
+  const role = document.getElementById("regRole").value;
+  if (!name) { document.getElementById("regStatus").textContent = "Isi nama lengkap."; document.getElementById("regStatus").className="status err"; return; }
+  if (captured.length < 3) { document.getElementById("regStatus").textContent = "Lengkapi 3 sudut wajah."; document.getElementById("regStatus").className="status err"; return; }
+  // check duplicate
+  try {
+    const r = await fetch(BACKEND + "?action=list&role=" + role).then(x=>x.json());
+    const exists = (r.data||[]).some(x => String(x.nama).toLowerCase() === name.toLowerCase());
+    if (exists) {
+      document.getElementById("regStatus").textContent = "Anda sudah terdaftar, silakan absen.";
+      document.getElementById("regStatus").className = "status ok";
+      return;
+    }
+  } catch(e) {}
+  const len = captured[0].length;
+  const avg = new Array(len).fill(0);
+  captured.forEach(d => d.forEach((v,i)=> avg[i]+=v));
+  avg.forEach((v,i)=> avg[i]=v/captured.length);
+  try {
+    const res = await fetch(BACKEND, { method:"POST", body: JSON.stringify({ action:"register", nama:name, role:role, descriptor: avg }) }).then(r=>r.json());
+    if (!res.ok) { document.getElementById("regStatus").textContent = res.msg || "Gagal daftar."; document.getElementById("regStatus").className="status err"; return; }
+    document.getElementById("regStatus").textContent = "Terdaftar. Silakan absen.";
+    document.getElementById("regStatus").className = "status ok";
+  } catch(e){ document.getElementById("regStatus").textContent = "Gagal daftar: " + e.message; document.getElementById("regStatus").className="status err"; }
+};
 </script>
 </body>
 </html>
