@@ -6,32 +6,38 @@
 <title>Absensi – Abdi Atletik</title>
 <style>
   * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:#f4f6f9; color:#1f2937; min-height:100vh; padding:20px; }
-  .wrap { max-width:480px; margin:0 auto; background:#fff; border-radius:16px; padding:28px 24px; box-shadow:0 8px 24px rgba(0,0,0,.08); text-align:center; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:#f4f6f9; color:#1f2937; min-height:100vh; padding:16px; }
+  .wrap { max-width:460px; margin:0 auto; background:#fff; border-radius:16px; padding:24px; box-shadow:0 8px 24px rgba(0,0,0,.08); text-align:center; }
   .logo-box { display:inline-block; background:#facc15; padding:10px 14px; border-radius:12px; margin-bottom:10px; }
   .logo { height:50px; display:block; }
   h1 { font-size:22px; margin:0 0 4px; color:#111827; }
   .sub { color:#6b7280; font-size:14px; margin:0 0 18px; }
-  .clock-box { margin:0 0 24px; }
+  .clock-box { margin:0 0 22px; }
   .clock { font-size:34px; font-weight:700; color:#111827; letter-spacing:2px; }
   .date { font-size:15px; color:#6b7280; margin-top:4px; }
   .btns { display:grid; gap:12px; }
-  .btn { padding:16px 12px; border:none; border-radius:10px; background:#facc15; color:#1f2937; font-size:16px; font-weight:700; cursor:pointer; text-decoration:none; display:block; }
+  .btn { padding:16px 12px; border:none; border-radius:10px; background:#facc15; color:#1f2937; font-size:16px; font-weight:700; cursor:pointer; text-decoration:none; display:block; width:100%; }
   .btn:hover { background:#eab308; }
   .btn.admin { background:#111827; color:#facc15; }
-  .reg { text-align:left; margin-top:20px; }
-  .reg h3 { font-size:16px; margin:0 0 8px; }
-  video { width:100%; border-radius:10px; background:#000; margin-top:8px; }
-  input, select { width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px; font-size:14px; margin-top:6px; }
-  label { font-weight:600; font-size:12px; margin-top:10px; display:block; color:#6b7280; text-transform:uppercase; letter-spacing:.4px; }
+  /* modal */
+  .modal { position:fixed; inset:0; background:rgba(15,23,42,.6); display:none; align-items:center; justify-content:center; padding:16px; z-index:1000; }
+  .modal.open { display:flex; }
+  .modal-box { background:#fff; border-radius:14px; padding:20px; width:100%; max-width:420px; max-height:90vh; overflow:auto; text-align:left; }
+  .modal-box h3 { margin:0 0 8px; font-size:18px; }
+  .modal-box p { font-size:13px; color:#6b7280; }
+  .modal-box video { width:100%; border-radius:10px; background:#000; }
+  .modal-box input, .modal-box select { width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px; margin-top:6px; }
+  .modal-box label { font-weight:600; font-size:12px; margin-top:10px; display:block; color:#6b7280; text-transform:uppercase; letter-spacing:.4px; }
+  .modal-actions { display:flex; gap:8px; margin-top:12px; }
+  .modal-actions button { flex:1; padding:10px; border:none; border-radius:8px; background:#2563eb; color:#fff; cursor:pointer; font-weight:600; }
+  .modal-actions button.ghost { background:#e5e7eb; color:#1f2937; }
   .status { margin-top:8px; font-size:13px; color:#2563eb; min-height:18px; font-weight:500; }
   .status.ok { color:#16a34a; }
   .status.err { color:#dc2626; }
   .angle { display:inline-block; padding:5px 10px; border-radius:999px; background:#e5e7eb; margin:4px; font-size:12px; color:#6b7280; }
   .angle.done { background:#dcfce7; color:#16a34a; }
-  button { padding:10px 14px; border:none; border-radius:8px; background:#2563eb; color:#fff; cursor:pointer; font-size:14px; font-weight:600; margin-top:8px; }
-  .hidden { display:none; }
   footer { margin-top:18px; font-size:12px; color:#9ca3af; text-align:center; }
+  @media (max-width:420px){ .clock { font-size:28px; } .wrap { padding:18px 16px; } }
 </style>
 </head>
 <body>
@@ -44,35 +50,75 @@
     <div class="date" id="date"></div>
   </div>
   <div class="btns">
-    <a class="btn" href="atlet.html">Atlet</a>
-    <a class="btn" href="pelatih.html">Pelatih</a>
-    <button class="btn" id="btnShowReg" style="width:100%">Daftarkan Wajah</button>
-    <a class="btn admin" href="admin.html">Admin</a>
+    <button class="btn" onclick="openModal('mAtlet')">Atlet</button>
+    <button class="btn" onclick="openModal('mPelatih')">Pelatih</button>
+    <button class="btn" onclick="openModal('mReg')">Daftarkan Wajah</button>
+    <button class="btn admin" onclick="openModal('mAdmin')">Admin</button>
   </div>
+  <footer>© 2026 Abdi Atletik. All rights reserved.</footer>
+</div>
 
-  <div class="reg hidden" id="regSection">
-    <h3>Daftarkan Wajah (User Baru)</h3>
-    <p style="font-size:13px;color:#6b7280;margin:0 0 8px">Ikuti: hadap depan, kiri, kanan. Pastikan wajah jelas & fokus.</p>
-    <video id="regVideo" autoplay muted playsinline></video>
-  <div style="margin-top:8px">
-    <span class="angle" id="a1">Foto Wajah</span>
+<div class="modal" id="mAtlet">
+  <div class="modal-box">
+    <h3>Atlet</h3>
+    <p>Kamera akan menyala otomatis. Scan wajah untuk absen.</p>
+    <div class="modal-actions">
+      <button class="ghost" onclick="closeModal('mAtlet')">Batal</button>
+      <button onclick="closeModal('mAtlet'); location.href='atlet.html'">Masuk</button>
+    </div>
   </div>
-    <div class="row" style="margin-top:8px"><button id="btnCapture">Ambil Foto</button></div>
+</div>
+
+<div class="modal" id="mPelatih">
+  <div class="modal-box">
+    <h3>Pelatih</h3>
+    <p>Kamera akan menyala otomatis. Scan wajah untuk absen.</p>
+    <div class="modal-actions">
+      <button class="ghost" onclick="closeModal('mPelatih')">Batal</button>
+      <button onclick="closeModal('mPelatih'); location.href='pelatih.html'">Masuk</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mReg">
+  <div class="modal-box">
+    <h3>Daftarkan Wajah (User Baru)</h3>
+    <p>Amankan wajah. Coba lagi jika tidak jelas/fokus.</p>
+    <video id="regVideo" autoplay muted playsinline></video>
+    <div style="margin-top:8px"><span class="angle" id="a1">Foto Wajah</span></div>
+    <div class="modal-actions"><button id="btnCapture">Ambil Foto</button></div>
     <label>Peran</label>
     <select id="regRole"><option value="atlet">Atlet</option><option value="pelatih">Pelatih</option></select>
     <label>Nama Lengkap</label>
     <input id="regName" placeholder="contoh: Budi Santoso">
-    <div class="row"><button id="btnLanjutkan" class="hidden" style="background:#16a34a">Lanjutkan</button></div>
+    <div class="modal-actions"><button id="btnLanjutkan" class="hidden" style="background:#16a34a">Lanjutkan</button></div>
     <div class="status" id="regStatus"></div>
+    <div class="modal-actions"><button class="ghost" onclick="closeModal('mReg')">Tutup</button></div>
   </div>
-  <footer>© 2026 Abdi Atletik. All rights reserved.</footer>
+</div>
+
+<div class="modal" id="mAdmin">
+  <div class="modal-box">
+    <h3>Login Admin</h3>
+    <input id="lu" placeholder="Username">
+    <input id="lp" type="password" placeholder="Password">
+    <div class="modal-actions">
+      <button class="ghost" onclick="closeModal('mAdmin')">Batal</button>
+      <button onclick="doLogin()">Masuk</button>
+    </div>
+    <div class="status" id="lerr"></div>
+  </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
 <script>
 const BACKEND = "https://script.google.com/macros/s/AKfycbxxf-Z3tpn5CmvofgzoRxUjg0zBrN1debqhtw38jS5q0CACZ2RBYLrsNqexdurEf2-m/exec";
 const MODEL_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model";
-let regStream = null, captured = [], currentAngle = 0;
+let regStream = null, captured = [];
+
+function openModal(id){ document.getElementById(id).classList.add("open"); }
+function closeModal(id){ document.getElementById(id).classList.remove("open"); }
+document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); }));
 
 const days = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
 const months = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
@@ -90,21 +136,6 @@ async function loadModels() {
   await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
 }
 
-document.getElementById("btnShowReg").onclick = async () => {
-  const sec = document.getElementById("regSection");
-  sec.classList.toggle("hidden");
-  if (!sec.classList.contains("hidden") && !regStream) {
-    try {
-      regStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode:"user" } });
-      document.getElementById("regVideo").srcObject = regStream;
-      await document.getElementById("regVideo").play();
-      await loadModels();
-    } catch(e){ document.getElementById("regStatus").textContent = "Gagal kamera: "+e.message; }
-  }
-};
-
-const angleLabels = [""];
-const angleIds = ["a1"];
 document.getElementById("btnCapture").onclick = async () => {
   const video = document.getElementById("regVideo");
   if (!video.srcObject) { document.getElementById("regStatus").textContent = "Kamera belum aktif."; document.getElementById("regStatus").className = "status err"; return; }
@@ -115,7 +146,7 @@ document.getElementById("btnCapture").onclick = async () => {
   captured = [Array.from(det.descriptor)];
   document.getElementById("a1").classList.add("done");
   document.getElementById("a1").textContent = "Foto Wajah ✓";
-  document.getElementById("regStatus").textContent = "Wajah terdeteksi. Isi nama lengkap lalu klik Lanjutkan.";
+  document.getElementById("regStatus").textContent = "Wajah terdeteksi. Isi nama lalu Lanjutkan.";
   document.getElementById("regStatus").className = "status ok";
   document.getElementById("btnLanjutkan").classList.remove("hidden");
 };
@@ -123,17 +154,12 @@ document.getElementById("btnCapture").onclick = async () => {
 document.getElementById("btnLanjutkan").onclick = async () => {
   const name = document.getElementById("regName").value.trim();
   const role = document.getElementById("regRole").value;
-  if (!name) { document.getElementById("regStatus").textContent = "Isi nama lengkap."; document.getElementById("regStatus").className="status err"; return; }
-  if (captured.length < 3) { document.getElementById("regStatus").textContent = "Lengkapi 3 sudut wajah."; document.getElementById("regStatus").className="status err"; return; }
-  // check duplicate
+  const st = document.getElementById("regStatus");
+  if (!name) { st.textContent = "Isi nama lengkap."; st.className = "status err"; return; }
+  if (captured.length < 1) { st.textContent = "Ambil foto wajah dulu."; st.className = "status err"; return; }
   try {
     const r = await fetch(BACKEND + "?action=list&role=" + role).then(x=>x.json());
-    const exists = (r.data||[]).some(x => String(x.nama).toLowerCase() === name.toLowerCase());
-    if (exists) {
-      document.getElementById("regStatus").textContent = "Anda sudah terdaftar, silakan absen.";
-      document.getElementById("regStatus").className = "status ok";
-      return;
-    }
+    if ((r.data||[]).some(x => String(x.nama).toLowerCase() === name.toLowerCase())) { st.textContent = "Anda sudah terdaftar, silakan absen."; st.className = "status ok"; return; }
   } catch(e) {}
   const len = captured[0].length;
   const avg = new Array(len).fill(0);
@@ -141,13 +167,21 @@ document.getElementById("btnLanjutkan").onclick = async () => {
   avg.forEach((v,i)=> avg[i]=v/captured.length);
   try {
     const res = await fetch(BACKEND, { method:"POST", body: JSON.stringify({ action:"register", nama:name, role:role, descriptor: avg }) }).then(r=>r.json());
-    if (!res.ok) { document.getElementById("regStatus").textContent = res.msg || "Gagal daftar."; document.getElementById("regStatus").className="status err"; return; }
-    document.getElementById("regStatus").textContent = "Terdaftar. Mengarahkan...";
-    document.getElementById("regStatus").className = "status ok";
+    if (!res.ok) { st.textContent = res.msg || "Gagal daftar."; st.className = "status err"; return; }
+    st.textContent = "Terdaftar. Mengarahkan..."; st.className = "status ok";
     window.scrollTo({ top: 0, behavior: "smooth" });
-    setTimeout(() => { window.location.href = role === "pelatih" ? "pelatih.html" : "atlet.html"; }, 1200);
-  } catch(e){ document.getElementById("regStatus").textContent = "Gagal daftar: " + e.message; document.getElementById("regStatus").className="status err"; }
+    setTimeout(() => { location.href = role === "pelatih" ? "pelatih.html" : "atlet.html"; }, 1200);
+  } catch(e){ st.textContent = "Gagal daftar: " + e.message; st.className = "status err"; }
 };
+
+function doLogin() {
+  const u = document.getElementById("lu").value.trim();
+  const p = document.getElementById("lp").value.trim();
+  const err = document.getElementById("lerr");
+  if (u === "admin123" && p === "atletik2026") {
+    closeModal("mAdmin"); location.href = "admin.html";
+  } else { err.textContent = "Username/password salah."; }
+}
 </script>
 </body>
 </html>

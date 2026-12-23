@@ -31,7 +31,13 @@
   .chip { padding:7px 12px; border-radius:999px; background:#e5e7eb; cursor:pointer; font-size:13px; border:2px solid transparent; }
   .chip.active { border-color:#2563eb; background:#dbeafe; color:#1d4ed8; }
   p { font-size:13px; color:#6b7280; margin:0 0 8px; }
-</style>
+  .modal { position:fixed; inset:0; background:rgba(15,23,42,.6); display:none; align-items:center; justify-content:center; padding:16px; z-index:1000; }
+  .modal.open { display:flex; }
+  .modal-box { background:#fff; border-radius:14px; padding:20px; width:100%; max-width:420px; text-align:left; }
+  .modal-actions { display:flex; gap:8px; margin-top:12px; }
+  .modal-actions button { flex:1; padding:10px; border:none; border-radius:8px; background:#2563eb; color:#fff; cursor:pointer; font-weight:600; }
+  .modal-actions button.ghost { background:#e5e7eb; color:#1f2937; }
+  @media (max-width:420px){ .container { padding:12px; } }</style>
 </head>
 <body>
 <header>
@@ -139,12 +145,22 @@ document.getElementById("btnAbsen").onclick = async () => {
   } catch(e){ setStatus("Gagal kirim: " + e.message, "err"); }
 };
 
-(async () => {
+function openAbsenModal(t){ document.getElementById("mDetail").textContent = t; document.getElementById("mAbsen").classList.add("open"); }
+function closeAbsenModal(){ document.getElementById("mAbsen").classList.remove("open"); }\n(async () => {
   await loadModels();
   await fetchPeople();
   await loadCoaches();
   await autoCam();
 })();
 </script>
-</body>
+<div class="modal" id="mAbsen">
+  <div class="modal-box">
+    <h3>Konfirmasi Absensi</h3>
+    <p id="mDetail"></p>
+    <div class="modal-actions">
+      <button class="ghost" onclick="closeAbsenModal()">Batal</button>
+      <button id="mConfirm">Konfirmasi</button>
+    </div>
+  </div>
+</div></body>
 </html>
