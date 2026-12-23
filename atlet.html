@@ -93,51 +93,16 @@ function setRegStatus(t,type){ const el=document.getElementById("regStatus"); el
 
 async function autoCam() {
   try {
-    const s1 = await navigator.mediaDevices.getUserMedia({ video: { facingMode:"user" } });
-    document.getElementById("regVideo").srcObject = s1;
-    await document.getElementById("regVideo").play();
     const s2 = await navigator.mediaDevices.getUserMedia({ video: { facingMode:"user" } });
     document.getElementById("video").srcObject = s2;
     await document.getElementById("video").play();
-  } catch(e){ setRegStatus("Gagal kamera: "+e.message, "err"); }
+  } catch(e){ setStatus("Gagal kamera: "+e.message, "err"); }
 }
 
 const angleLabels = ["Depan","Kiri","Kanan"];
 const angleIds = ["a1","a2","a3"];
 
-document.getElementById("btnCapture").onclick = async () => {
-  const video = document.getElementById("regVideo");
-  if (!video.srcObject) { setRegStatus("Kamera belum aktif.", "err"); return; }
-  setRegStatus(`Mendeteksi wajah (${angleLabels[currentAngle]})...`);
-  const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
-  if (!det) { setRegStatus("Wajah tidak terdeteksi. Hadap " + angleLabels[currentAngle] + ".", "err"); return; }
-  captured.push(Array.from(det.descriptor));
-  document.getElementById(angleIds[currentAngle]).classList.add("done");
-  currentAngle++;
-  if (currentAngle < 3) {
-    setRegStatus(`Foto ${angleLabels[currentAngle-1]} OK. Sekarang hadap ${angleLabels[currentAngle]}.`, "ok");
-  } else {
-    setRegStatus("Pendaftaran wajah berhasil. Isi nama lengkap lalu klik Lanjutkan.", "ok");
-    document.getElementById("btnLanjutkan").classList.remove("hidden");
-  }
-};
 
-document.getElementById("btnLanjutkan").onclick = async () => {
-  const name = document.getElementById("regName").value.trim();
-  if (!name) { setRegStatus("Isi nama lengkap.", "err"); return; }
-  if (captured.length < 3) { setRegStatus("Lengkapi 3 sudut wajah.", "err"); return; }
-  const len = captured[0].length;
-  const avg = new Array(len).fill(0);
-  captured.forEach(d => d.forEach((v,i)=> avg[i]+=v));
-  avg.forEach((v,i)=> avg[i]=v/captured.length);
-  try {
-    const res = await fetch(BACKEND, { method:"POST", body: JSON.stringify({ action:"register", nama:name, role:ROLE, descriptor: avg }) }).then(r=>r.json());
-    if (!res.ok) { setRegStatus(res.msg || "Gagal daftar.", "err"); return; }
-    setRegStatus("Terdaftar. Mengarahkan ke halaman awal...", "ok");
-    await fetchPeople();
-    setTimeout(() => { window.location.href = "index.html"; }, 1500);
-  } catch(e){ setRegStatus("Gagal daftar: " + e.message, "err"); }
-};
 
 const days = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
 const months = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
