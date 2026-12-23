@@ -8,20 +8,21 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:#f4f6f9; color:#1f2937; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
   .wrap { max-width:420px; width:100%; background:#fff; border-radius:16px; padding:28px 24px; box-shadow:0 8px 24px rgba(0,0,0,.08); text-align:center; }
-  .logo { height:60px; margin-bottom:10px; }
+  .logo-box { display:inline-block; background:#facc15; padding:10px 14px; border-radius:12px; margin-bottom:10px; }
+  .logo { height:50px; display:block; }
   h1 { font-size:22px; margin:0 0 4px; color:#111827; }
   .sub { color:#6b7280; font-size:14px; margin:0 0 18px; }
   .clock { font-size:20px; font-weight:600; color:#111827; margin:0 0 22px; letter-spacing:1px; }
   .btns { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
-  .btn { flex:1; min-width:120px; padding:14px 12px; border:none; border-radius:10px; background:#2563eb; color:#fff; font-size:15px; font-weight:600; cursor:pointer; text-decoration:none; display:inline-block; }
-  .btn:hover { background:#1d4ed8; }
-  .btn.secondary { background:#6b7280; }
+  .btn { flex:1; min-width:120px; padding:14px 12px; border:none; border-radius:10px; background:#facc15; color:#1f2937; font-size:15px; font-weight:700; cursor:pointer; text-decoration:none; display:inline-block; }
+  .btn:hover { background:#eab308; }
+  .btn.admin { background:#111827; color:#facc15; }
   footer { margin-top:18px; font-size:12px; color:#9ca3af; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <img src="logo.png" alt="Abdi Atletik" class="logo" onerror="this.style.display='none'">
+  <div class="logo-box"><img src="logo.png" alt="Abdi Atletik" class="logo" onerror="this.parentElement.style.display='none'"></div>
   <h1>Absensi – Abdi Atletik</h1>
   <p class="sub">Pilih peran, kamera akan langsung menyala.</p>
   <div class="clock" id="clock">--:--:--</div>
@@ -30,7 +31,7 @@
     <a class="btn" href="pelatih.html">Pelatih</a>
   </div>
   <div style="margin-top:10px">
-    <a class="btn secondary" href="admin.html" style="min-width:100%">Admin</a>
+    <a class="btn admin" href="admin.html" style="min-width:100%">Admin</a>
   </div>
   <footer>© 2026 Abdi Atletik. All rights reserved.</footer>
 </div>
