@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abdi Atletik - Admin</title>
+<style>
+  :root { --primary:#6366f1; --primary-2:#8b5cf6; --bg:#0f172a; --card:rgba(30,41,59,.7); --text:#e2e8f0; --muted:#94a3b8; }
+  body { margin:0; font-family:'Inter',system-ui,Arial,sans-serif; background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 50%,#0f172a 100%); color:var(--text); min-height:100vh; }
+  header { background:linear-gradient(90deg,var(--primary),var(--primary-2)); color:#fff; padding:20px; text-align:center; box-shadow:0 4px 20px rgba(99,102,241,.4); }
+  header h1 { margin:0; font-size:22px; font-weight:700; }
+  .container { max-width:960px; margin:0 auto; padding:20px 16px; }
+  .card { background:var(--card); border:1px solid rgba(148,163,184,.15); border-radius:18px; padding:20px; margin-bottom:18px; box-shadow:0 8px 32px rgba(0,0,0,.3); backdrop-filter:blur(12px); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th,td { border:1px solid rgba(148,163,184,.15); padding:8px; text-align:left; }
+  th { background:rgba(99,102,241,.2); color:#fff; }
+  tr:hover td { background:rgba(99,102,241,.08); }
+  button { padding:10px 14px; border:none; border-radius:12px; background:linear-gradient(135deg,var(--primary),var(--primary-2)); color:#fff; cursor:pointer; font-weight:600; margin:4px; transition:transform .15s; }
+  button:hover { transform:translateY(-1px); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  a { color:#22d3ee; text-decoration:none; font-weight:600; }
+  @media (max-width:600px){ table { font-size:11px; } }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Abdi Atletik" style="height:40px;vertical-align:middle;margin-right:8px" onerror="this.style.display='none'">
+  <h1 style="display:inline-block;vertical-align:middle">⚙️ Abdi Atletik - Admin</h1>
+</header>
+<div class="container">
+  <div class="card">
+    <div class="row">
+      <button onclick="loadAll()">Refresh Data</button>
+      <button onclick="exportCSV()">Export Absensi CSV</button>
+    </div>
+    <h3>Atlet Terdaftar</h3>
+    <table id="tblAtlet"><thead><tr><th>ID</th><th>Nama</th></tr></thead><tbody></tbody></table>
+    <h3>Pelatih Terdaftar</h3>
+    <table id="tblPelatih"><thead><tr><th>ID</th><th>Nama</th></tr></thead><tbody></tbody></table>
+    <h3>Riwayat Absensi</h3>
+    <table id="tblAbsen"><thead><tr><th>Nama</th><th>Peran</th><th>Pelatih</th><th>Tanggal</th><th>Jam</th><th>Jersey</th><th>Hari</th></tr></thead><tbody></tbody></table>
+  </div>
+  <div class="card"><a href="index.html">← Kembali ke Absensi</a></div>
+</div>
+<script>
+const BACKEND = "https://script.google.com/macros/s/AKfycbxxf-Z3tpn5CmvofgzoRxUjg0zBrN1debqhtw38jS5q0CACZ2RBYLrsNqexdurEf2-m/exec";
+let absenData = [];
+async function loadAll() {
+  const a = await fetch(BACKEND + "?action=list&role=atlet").then(r=>r.json());
+  const p = await fetch(BACKEND + "?action=list&role=pelatih").then(r=>r.json());
+  const b = await fetch(BACKEND + "?action=absensi").then(r=>r.json());
+  document.querySelector("#tblAtlet tbody").innerHTML = (a.data||[]).map(x=>`<tr><td>${x.id}</td><td>${x.nama}</td></tr>`).join("");
+  document.querySelector("#tblPelatih tbody").innerHTML = (p.data||[]).map(x=>`<tr><td>${x.id}</td><td>${x.nama}</td></tr>`).join("");
+  absenData = b.data||[];
+  document.querySelector("#tblAbsen tbody").innerHTML = absenData.map(x=>`<tr><td>${x.nama}</td><td>${x.peran}</td><td>${x.pelatih}</td><td>${x.tanggal}</td><td>${x.jam}</td><td>${x.jersey}</td><td>${x.hari}</td></tr>`).join("");
+}
+function exportCSV() {
+  let csv = "Nama,Peran,Pelatih,Tanggal,Jam,Jersey,Hari\n";
+  absenData.forEach(x => { csv += `"${x.nama}","${x.peran}","${x.pelatih}","${x.tanggal}","${x.jam}","${x.jersey}","${x.hari}"\n`; });
+  const blob = new Blob([csv], {type:"text/csv"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = "absensi.csv"; a.click();
+}
+loadAll();
+</script>
+</body>
+</html>
