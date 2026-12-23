@@ -168,14 +168,20 @@ document.getElementById("btnLanjutkan").onclick = async () => {
   const st = document.getElementById("regStatus");
   if (!name) { st.textContent = "Isi nama lengkap."; st.className = "status err"; return; }
   if (captured.length < 1) { st.textContent = "Ambil foto wajah dulu."; st.className = "status err"; return; }
-  try {
-    const r = await fetch(BACKEND + "?action=list&role=" + role).then(x=>x.json());
-    if ((r.data||[]).some(x => String(x.nama).toLowerCase() === name.toLowerCase())) { st.textContent = "Anda sudah terdaftar, silakan absen."; st.className = "status ok"; return; }
-  } catch(e) {}
   const len = captured[0].length;
   const avg = new Array(len).fill(0);
   captured.forEach(d => d.forEach((v,i)=> avg[i]+=v));
   avg.forEach((v,i)=> avg[i]=v/captured.length);
+  try {
+    const r = await fetch(BACKEND + "?action=list&role=" + role).then(x=>x.json());
+    const matcher = new faceapi.FaceMatcher(
+      (r.data||[]).map(x => new faceapi.LabeledFaceDescriptors(x.nama, [new Float32Array(JSON.parse(x.descriptor))])),
+      0.5
+    );
+    const best = matcher.findBestMatch(new Float32Array(avg));
+    if (best.label !== "unknown") { st.textContent = "Wajah sudah terdaftar sebagai " + best.label + "."; st.className = "status err"; return; }
+    if ((r.data||[]).some(x => String(x.nama).toLowerCase() === name.toLowerCase())) { st.textContent = "Nama sudah terdaftar."; st.className = "status err"; return; }
+  } catch(e) {}
   try {
     const res = await fetch(BACKEND, { method:"POST", body: JSON.stringify({ action:"register", nama:name, role:role, descriptor: avg }) }).then(r=>r.json());
     if (!res.ok) { st.textContent = res.msg || "Gagal daftar."; st.className = "status err"; return; }
