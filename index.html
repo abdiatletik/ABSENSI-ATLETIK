@@ -3,30 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Abdi Atletik — Absensi</title>
+<title>Absensi – Abdi Atletik</title>
 <style>
-  :root { --primary:#6366f1; --primary-2:#8b5cf6; --bg:#0f172a; --card:rgba(30,41,59,.7); --text:#e2e8f0; --muted:#94a3b8; --accent:#22d3ee; }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:'Inter',system-ui,Arial,sans-serif; background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 50%,#0f172a 100%); color:var(--text); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
-  .wrap { max-width:480px; width:100%; text-align:center; }
-  h1 { font-size:26px; margin:0 0 6px; background:linear-gradient(90deg,var(--primary),var(--accent)); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .clock { font-size:15px; color:var(--muted); margin:0 0 24px; font-weight:500; }
-  .grid { display:grid; gap:14px; }
-  .btn { display:block; padding:20px; border-radius:16px; background:var(--card); border:1px solid rgba(148,163,184,.15); color:var(--text); text-decoration:none; font-weight:700; font-size:18px; transition:transform .2s,box-shadow .2s,background .2s; backdrop-filter:blur(12px); }
-  .btn:hover { transform:translateY(-3px); box-shadow:0 12px 32px rgba(99,102,241,.3); background:rgba(99,102,241,.15); }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:#f4f6f9; color:#1f2937; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .wrap { max-width:420px; width:100%; background:#fff; border-radius:16px; padding:28px 24px; box-shadow:0 8px 24px rgba(0,0,0,.08); text-align:center; }
+  .logo { height:60px; margin-bottom:10px; }
+  h1 { font-size:22px; margin:0 0 4px; color:#111827; }
+  .sub { color:#6b7280; font-size:14px; margin:0 0 18px; }
+  .clock { font-size:20px; font-weight:600; color:#111827; margin:0 0 22px; letter-spacing:1px; }
+  .btns { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .btn { flex:1; min-width:120px; padding:14px 12px; border:none; border-radius:10px; background:#2563eb; color:#fff; font-size:15px; font-weight:600; cursor:pointer; text-decoration:none; display:inline-block; }
+  .btn:hover { background:#1d4ed8; }
+  .btn.secondary { background:#6b7280; }
+  footer { margin-top:18px; font-size:12px; color:#9ca3af; }
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="wrap">
-  <h1>Abdi Atletik</h1>
-  <div class="clock" id="clock"></div>
-  <div class="grid">
+  <img src="logo.png" alt="Abdi Atletik" class="logo" onerror="this.style.display='none'">
+  <h1>Absensi – Abdi Atletik</h1>
+  <p class="sub">Pilih peran, kamera akan langsung menyala.</p>
+  <div class="clock" id="clock">--:--:--</div>
+  <div class="btns">
     <a class="btn" href="atlet.html">Atlet</a>
     <a class="btn" href="pelatih.html">Pelatih</a>
-    <a class="btn" href="admin.html">Admin</a>
   </div>
+  <div style="margin-top:10px">
+    <a class="btn secondary" href="admin.html" style="min-width:100%">Admin</a>
+  </div>
+  <footer>© 2026 Abdi Atletik. All rights reserved.</footer>
 </div>
 <script>
 const days = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
@@ -34,7 +40,8 @@ const months = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustu
 function tick() {
   const d = new Date();
   const pad = n => String(n).padStart(2,"0");
-  document.getElementById("clock").textContent = `${days[d.getDay()]}, ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} — ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+  document.getElementById("clock").textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  document.title = `${pad(d.getHours())}:${pad(d.getMinutes())} — Absensi Abdi Atletik`;
 }
 setInterval(tick,1000); tick();
 </script>
