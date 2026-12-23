@@ -116,8 +116,8 @@ const BACKEND = "https://script.google.com/macros/s/AKfycbxxf-Z3tpn5CmvofgzoRxUj
 const MODEL_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model";
 let regStream = null, captured = [];
 
-function openModal(id){ document.getElementById(id).classList.add("open"); }
-function closeModal(id){ document.getElementById(id).classList.remove("open"); }
+function openModal(id){ document.getElementById(id).classList.add("open"); if (id === "mReg") startRegCamera(); }
+function closeModal(id){ document.getElementById(id).classList.remove("open"); if (id === "mReg" && regStream) { regStream.getTracks().forEach(t=>t.stop()); regStream = null; document.getElementById("regVideo").srcObject = null; } }
 document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); }));
 
 const days = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
@@ -134,6 +134,17 @@ async function loadModels() {
   await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
   await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
   await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+}
+
+async function startRegCamera() {
+  const video = document.getElementById("regVideo");
+  if (video.srcObject) return;
+  try {
+    regStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode:"user" } });
+    video.srcObject = regStream;
+    await video.play();
+    await loadModels();
+  } catch(e){ document.getElementById("regStatus").textContent = "Gagal kamera: "+e.message; }
 }
 
 document.getElementById("btnCapture").onclick = async () => {
