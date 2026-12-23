@@ -30,14 +30,15 @@
   .modal-actions { display:flex; gap:8px; margin-top:12px; }
   .modal-actions button { flex:1; padding:10px; border:none; border-radius:8px; background:#ef4444; color:#fff; cursor:pointer; font-weight:700; }
   .modal-actions button.ghost { background:#e5e7eb; color:#000; }
-  .home-btn { position:fixed; bottom:20px; right:20px; width:52px; height:52px; border-radius:12px; background:#ef4444; color:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(0,0,0,.3); text-decoration:none; font-size:20px; z-index:100; cursor:pointer; }
-  .home-btn svg { display:block; width:24px; height:24px; fill:#fff; }
+  .home-btn { position:fixed; bottom:20px; right:20px; width:52px; height:52px; border-radius:12px; background:#ef4444; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(0,0,0,.3); text-decoration:none; z-index:100; cursor:pointer; }
+  .home-btn img { display:block; width:26px; height:26px; }
   @media (max-width:420px){ .container { padding:12px; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>Absensi Pelatih</h1>
+<header style="background:linear-gradient(90deg,#000000,#ef4444);color:#fff;padding:12px 16px;text-align:center;position:sticky;top:0;z-index:10">
+  <img src="logo.png" alt="Abdi Atletik" style="height:44px;margin-bottom:6px;display:block;margin:0 auto">
+  <h1 style="margin:0;font-size:18px;font-weight:700;color:#fff">Absensi Pelatih</h1>
 </header>
 <div class="container">
   <div class="card" id="absenCard">
@@ -128,6 +129,6 @@ document.getElementById("btnAbsen").onclick = async () => {
   await autoCam();
 })();
 </script>
-<a href="index.html" class="home-btn" title="Beranda"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8l3.293 3.293 1.414-1.414L19 4l-7-7-7 7 7.293 7.293L13 12l-1.414 1.414L10 12z"/><path d="M0 0h24v24H0z" fill="none"/></svg></a>
+<a href="index.html" class="home-btn" title="Beranda"><img src="home.png" style="width:26px;height:26px;display:block"></a>
 </body>
 </html>
