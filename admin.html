@@ -42,6 +42,7 @@
 <header style="background:linear-gradient(90deg,#000000,#facc15);color:#fff;padding:12px 16px;text-align:center;position:sticky;top:0;z-index:10">
   <img src="logo.png" alt="Abdi Atletik" style="height:100px;margin-bottom:6px;display:block;margin:0 auto">
   <h1 style="margin:0;font-size:18px;font-weight:700;color:#fff">⚙️ Dashboard Admin</h1>
+  <div style="font-size:13px;color:#fff;margin-top:4px" id="clock"></div>
 </header>
 <div class="container">
   <div style="text-align:right;margin-bottom:10px">
@@ -91,6 +92,9 @@ let allData = [];
 let atletData = [];
 let pelatihData = [];
 
+function tick(){ const d=new Date(); const pad=n=>String(n).padStart(2,"0"); const el=document.getElementById("clock"); if(el) el.textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}  ${d.getDate()}/${pad(d.getMonth()+1)}/${String(d.getFullYear()).slice(2)}`; }
+setInterval(tick,1000); tick();
+
 (function(){
   const mSel = document.getElementById("fMonth");
   const months = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
@@ -110,6 +114,12 @@ async function loadAll() {
   atletData = a.data||[];
   pelatihData = p.data||[];
   allData = b.data||[];
+  // normalize tanggal/jam yang tersimpan sebagai Date/ISO
+  allData = allData.map(x => ({
+    ...x,
+    tanggal: (String(x.tanggal).includes("T") ? String(x.tanggal).slice(0,10) : String(x.tanggal)),
+    jam: (String(x.jam).includes("T") ? String(x.jam).split("T")[1].slice(0,8) : String(x.jam))
+  }));
   renderAtlet(); renderPelatih(); applyFilters();
   const info = document.getElementById("sesiInfo");
   const openSes = (s.data||[]).filter(x=>x.status==="Buka");
@@ -142,10 +152,16 @@ function filtered() {
 
 function applyFilters() {
   const data = filtered();
-  document.querySelector("#tblAbsen tbody").innerHTML = data.map(x=>`<tr>
-    <td>${x.nama}</td><td>${x.peran}</td><td>${x.pelatih}</td><td>${x.tanggal}</td><td>${x.jam}</td><td>${x.jersey}</td><td>${x.hari}</td>
-    <td><span class="badge ${x.status}">${x.status}</span></td>
-    <td><button class="danger" onclick="delAbsen('${x.id}')">Hapus</button></td></tr>`).join("");
+   document.querySelector("#tblAbsen tbody").innerHTML = data.map(x=>{
+     const t = String(x.tanggal||"");
+     const dm = t.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+     const tgl = dm ? `${dm[3]}/${dm[2]}/${dm[1].slice(2)}` : t;
+     const jm = String(x.jam||"");
+     return `<tr>
+     <td>${x.nama}</td><td>${x.peran}</td><td>${x.pelatih}</td><td>${tgl}</td><td>${jm}</td><td>${x.jersey}</td><td>${x.hari}</td>
+     <td><span class="badge ${x.status}">${x.status}</span></td>
+     <td><button class="danger" onclick="delAbsen('${x.id}')">Hapus</button></td></tr>`;
+   }).join("");
   const counts = { Hadir:0, Izin:0, Sakit:0, Alfa:0 };
   data.forEach(x => { if (counts[x.status]!=null) counts[x.status]++; });
   document.getElementById("stats").innerHTML = Object.keys(counts).map(k=>`<div class="stat"><b>${counts[k]}</b><span>${k}</span></div>`).join("") + `<div class="stat"><b>${data.length}</b><span>Total</span></div>`;
