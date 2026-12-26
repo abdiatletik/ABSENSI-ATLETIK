@@ -306,7 +306,20 @@ async function panggil(params){
     return {ok:false,error:'Tidak bisa terhubung ke server.',teknis:(e.name||'')+' '+(e.message||'')};
   }
 }
-function aksi(nama,extra){return panggil(Object.assign({action:nama},extra||{}));}
+function aksi(nama,extra){
+  // Aksi yang hanya didukung di doPost harus dikirim lewat POST, bukan GET.
+  const POST_ACTIONS = ["register","absen","delete","deleteperson","izinsakit","opensesi","closesesi","reset"];
+  if (POST_ACTIONS.includes(nama)) {
+    return fetch(BACKEND, {
+      method: "POST",
+      body: JSON.stringify(Object.assign({action:nama}, extra||{})),
+      signal: AbortSignal.timeout(25000)
+    }).then(r=>r.text()).then(t=>{
+      try { return JSON.parse(t); } catch(e){ return {ok:false, error:"Respon bukan JSON", teknis:t.slice(0,120)}; }
+    }).catch(e=>({ok:false, error:"Tidak bisa terhubung ke server.", teknis:(e.name||'')+' '+(e.message||'')}));
+  }
+  return panggil(Object.assign({action:nama}, extra||{}));
+}
 
 async function loadAll(){
   const [a,p,b,s]=await Promise.all([
