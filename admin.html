@@ -167,7 +167,7 @@
 <body>
 
 <!-- ===== Login popup (academy concept, kuning-orange) ===== -->
-<div class="modal" id="mAdmin">
+<div class="modal open" id="mAdmin">
   <div class="kotak">
     <div class="band">
       <div class="logo-box"><img src="logo.png" alt="Abdi Atletik" onerror="this.parentElement.style.display='none'"></div>
@@ -488,7 +488,6 @@ document.getElementById('formMasuk').onsubmit=async(e)=>{
   }
 };
 if(sessionStorage.getItem('adminLogin')==='1') enterApp();
-else document.getElementById('mAdmin').classList.add('open');
 </script>
 </body>
 </html>
