@@ -98,24 +98,28 @@
 </div>
 
 <div class="modal" id="mAdmin">
-  <div class="modal-box" style="text-align:center;background:linear-gradient(160deg,#b45309 0%,#facc15 100%);color:#111827">
-    <div class="logo-box" style="margin:0 auto 16px;background:#fff">
-      <img src="logo.png" alt="Abdi Atletik" style="height:80px;display:block;margin:0 auto" onerror="this.parentElement.style.display='none'">
+  <div class="modal-box" style="padding:0;overflow:hidden;border-radius:18px">
+    <div style="background:linear-gradient(160deg,#b45309 0%,#fb923c 50%,#facc15 100%);color:#fff;padding:36px 24px 30px;text-align:center">
+      <div style="margin:0 auto 16px;display:inline-block;background:rgba(255,255,255,.2);padding:12px 16px;border-radius:16px">
+        <img src="logo.png" alt="Abdi Atletik" style="height:110px;display:block;margin:0 auto" onerror="this.parentElement.style.display='none'">
+      </div>
+      <h3 style="margin:0 0 6px;font-size:1.5rem;font-weight:800;color:#fff">Masuk Admin</h3>
+      <p style="color:rgba(255,255,255,.85);font-size:.92rem;margin:0">Kelola data atlet, pelatih, dan absensi.</p>
     </div>
-    <h3 style="text-align:center">Masuk Admin</h3>
-    <p style="text-align:center;font-size:13px;color:#111827;margin-bottom:18px">Kelola data atlet, pelatih, dan absensi.</p>
-    <p id="lerr" class="status err" style="text-align:center;display:none"></p>
-    <div style="margin-top:10px;text-align:left">
-      <label style="font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:#111827">Username</label>
-      <input id="lu" placeholder="Username" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;margin-top:6px;background:#fff;color:#111827">
-    </div>
-    <div style="margin-top:10px;text-align:left">
-      <label style="font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:#111827">Password</label>
-      <input id="lp" type="password" placeholder="Password" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;margin-top:6px;background:#fff;color:#111827">
-    </div>
-    <div class="modal-actions" style="justify-content:center">
-      <button class="ghost" onclick="closeModal('mAdmin')">Batal</button>
-      <button onclick="doLogin()" style="background:#facc15;color:#111827">Masuk</button>
+    <div style="padding:28px 24px">
+      <p id="lerr" class="status err" style="text-align:center;display:none"></p>
+      <div style="margin-top:10px;text-align:left">
+        <label style="font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:#111827">Username</label>
+        <input id="lu" placeholder="Username" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;margin-top:6px;background:#fff;color:#111827">
+      </div>
+      <div style="margin-top:10px;text-align:left">
+        <label style="font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:#111827">Password</label>
+        <input id="lp" type="password" placeholder="Password" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;margin-top:6px;background:#fff;color:#111827">
+      </div>
+      <div class="modal-actions" style="justify-content:center">
+        <button class="ghost" onclick="closeModal('mAdmin')">Batal</button>
+        <button onclick="doLogin()" style="background:#facc15;color:#111827">Masuk</button>
+      </div>
     </div>
   </div>
 </div>
