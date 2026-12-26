@@ -87,7 +87,7 @@
   header { background: linear-gradient(90deg, var(--kuning-tua), var(--orange), var(--kuning)); color: var(--hitam);
            padding: 14px 20px; text-align: center; position: sticky; top: 0; z-index: 10; border-bottom: 1px solid rgba(0,0,0,.06); }
   header .logo-box { display: inline-block; padding: 8px 14px; border-radius: 14px; margin-bottom: 8px; }
-  header img.logo { height: 120px; width: auto; display: block; margin: 0 auto; }
+  header img.logo { height: 180px; width: auto; display: block; margin: 0 auto; filter: drop-shadow(0 2px 6px rgba(0,0,0,.18)); }
   header h1 { font-size: 20px; font-weight: 800; color: var(--hitam); }
   .home-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--hitam);
                font-weight: 800; margin: 14px 0 10px; }
@@ -543,6 +543,8 @@ if(sessionStorage.getItem('adminLogin')==='1'){
   if(appEl) appEl.style.display='block';
   loadAll();
 }
+// Auto-refresh realtime setiap 15 detik
+setInterval(()=>{ if(document.getElementById('app').style.display==='block') loadAll(); }, 15000);
 </script>
 </body>
 </html>

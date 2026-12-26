@@ -47,8 +47,13 @@
     <div style="font-size:13px;color:#6b7280;text-align:center;margin-bottom:10px" id="date"></div>
     <video id="video" autoplay muted playsinline></video>
     <div class="row">
-      <button id="btnAbsen" class="btnAbsen">Absen Sekarang</button>
+      <button id="btnAbsen" class="btnAbsen">Absen Sekarang (Hadir)</button>
     </div>
+    <div class="row">
+      <button id="btnIzin" class="btnAbsen" style="background:#ca8a04;color:#fff">Izin</button>
+      <button id="btnSakit" class="btnAbsen" style="background:#dc2626;color:#fff">Sakit</button>
+    </div>
+    <div id="sesiStatus" style="text-align:center;font-size:13px;font-weight:700;margin-top:6px;color:#6b7280"></div>
     <label>Nama (auto-deteksi / manual fallback)</label>
     <input id="manualName" placeholder="Kosongkan jika wajah dikenali">
     <label>Pilih Pelatih (yang tersedia)</label>
@@ -62,6 +67,20 @@
 const BACKEND = "https://script.google.com/macros/s/AKfycbxxf-Z3tpn5CmvofgzoRxUjg0zBrN1debqhtw38jS5q0CACZ2RBYLrsNqexdurEf2-m/exec";
 const MODEL_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model";
 const ROLE = "atlet";
+let sesiOpen = false;
+
+async function checkSesi(){
+  try {
+    const r = await fetch(BACKEND + "?action=sesi").then(x=>x.json());
+    const today = new Date().toISOString().slice(0,10);
+    const openSes = (r.data||[]).filter(x=>x.tanggal===today && x.status==="Buka");
+    sesiOpen = openSes.length > 0;
+    const el = document.getElementById("sesiStatus");
+    if (el) { el.textContent = sesiOpen ? "Sesi BUKA" : "Sesi belum dibuka admin"; el.style.color = sesiOpen ? "#16a34a" : "#dc2626"; }
+    const btn = document.getElementById("btnAbsen");
+    if (btn) btn.disabled = !sesiOpen;
+  } catch(e) {}
+}
 
 let labeledDescriptors = [];
 const days = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
@@ -102,7 +121,43 @@ async function autoCam() {
   } catch(e){ setStatus("Gagal kamera: "+e.message, "err"); }
 }
 
+document.getElementById("btnIzin").onclick = async () => { await submitStatus("Izin"); };
+document.getElementById("btnSakit").onclick = async () => { await submitStatus("Sakit"); };
+
+async function submitStatus(status) {
+  const video = document.getElementById("video");
+  let nama = document.getElementById("manualName").value.trim();
+  if (video.srcObject && labeledDescriptors.length > 0) {
+    try {
+      const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
+      if (det) {
+        const matcher = new faceapi.FaceMatcher(labeledDescriptors, 0.5);
+        const best = matcher.findBestMatch(det.descriptor);
+        if (best.label !== "unknown") nama = best.label;
+      }
+    } catch(e) {}
+  }
+  if (!nama) { setStatus("Wajah tidak dikenali & nama manual kosong.", "err"); return; }
+  if (!sesiOpen) { setStatus("Sesi belum dibuka admin.", "err"); return; }
+  const now = new Date();
+  const hari = days[now.getDay()];
+  const jerseyMap = { Senin:"Hitam", Selasa:"Merah", Rabu:"Hitam", Sabtu:"Merah" };
+  const jersey = jerseyMap[hari] || "-";
+  const tanggal = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+  const jam = now.toTimeString().slice(0,5);
+  const pelatih = document.getElementById("coachSelect").value;
+  try {
+    await fetch(BACKEND, { method:"POST", body: JSON.stringify({ action:"izinsakit", nama, peran:ROLE, pelatih, tanggal, jam, jersey, hari, status }) });
+    const b = document.getElementById("btnAbsen");
+    b.textContent = "Berhasil";
+    b.className = "btnAbsen ok";
+    setStatus(`Tercatat ${status}: ${nama} — ${hari} ${jam}`, "ok");
+    setTimeout(() => { location.href = "index.html"; }, 2000);
+  } catch(e){ setStatus("Gagal kirim: " + e.message, "err"); }
+}
+
 document.getElementById("btnAbsen").onclick = async () => {
+  if (!sesiOpen) { setStatus("Sesi belum dibuka admin.", "err"); return; }
   const video = document.getElementById("video");
   if (!video.srcObject) { setStatus("Kamera belum aktif.", "err"); return; }
   setStatus("Mendeteksi wajah...");
@@ -119,8 +174,9 @@ document.getElementById("btnAbsen").onclick = async () => {
   const hari = days[now.getDay()];
   const jerseyMap = { Senin:"Hitam", Selasa:"Merah", Rabu:"Hitam", Sabtu:"Merah" };
   const jersey = jerseyMap[hari] || "-";
-  const tanggal = now.toISOString().slice(0,10);
+  const tanggal = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
   const jam = now.toTimeString().slice(0,5);
+  const pelatih = document.getElementById("coachSelect").value;
   try {
     await fetch(BACKEND, { method:"POST", body: JSON.stringify({ action:"absen", nama, peran:ROLE, pelatih, tanggal, jam, jersey, hari, status:"Hadir" }) });
     const b = document.getElementById("btnAbsen");
@@ -135,6 +191,7 @@ document.getElementById("btnAbsen").onclick = async () => {
   try { await loadModels(); } catch(e){ console.warn("model load gagal", e); }
   try { await fetchPeople(); } catch(e){ console.warn("fetchPeople gagal", e); }
   await loadCoaches();
+  await checkSesi();
   await autoCam();
 })();
 </script>
