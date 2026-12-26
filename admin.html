@@ -4,9 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard Admin – Abdi Atletik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --kuning: #facc15;      /* kuning dasar */
+    --kuning: #facc15;      /* basic kuning */
     --kuning-tua: #b45309;  /* kuning tua */
     --hitam: #111827;       /* font hitam */
     --abu: #6b7280;
@@ -14,90 +16,167 @@
     --soft: #fef3c7;
     --hijau: #16a34a;
     --merah: #dc2626;
-    --bayang: 0 4px 16px rgba(0,0,0,.06);
-    --radius: 14px;
-    --font: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    --bayang: 0 1px 2px rgba(17,24,39,.05), 0 10px 30px -20px rgba(17,24,39,.25);
+    --radius: 18px; --radius-k: 12px;
+    --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; font-family: var(--font); color: var(--hitam); line-height: 1.5;
-         background: #fff; }
+  body { margin: 0; font-family: var(--font); color: var(--hitam); line-height: 1.5; -webkit-font-smoothing: antialiased;
+         background: linear-gradient(180deg, rgba(250,204,21,.05), rgba(250,204,21,0) 280px) #fff; }
   button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--kuning-tua); outline-offset: 2px; border-radius: 6px; }
+  h1,h2,h3 { letter-spacing: -.01em; margin: 0; }
 
-  /* ===== Header ===== */
-  header { background: linear-gradient(90deg, var(--kuning-tua), var(--kuning)); color: var(--hitam);
-           padding: 14px 16px; text-align: center; position: sticky; top: 0; z-index: 10; }
-  header .logo-box { display: inline-block; background: #fff; padding: 8px 12px; border-radius: 12px; margin-bottom: 6px; }
-  header img.logo { height: 120px; width: auto; display: block; margin: 0 auto; }
-  header h1 { margin: 0; font-size: 20px; font-weight: 800; color: var(--hitam); }
-
-  /* ===== Login ===== */
-  #login { min-height: 100vh; display: grid; place-items: center; padding: 16px; background: #f4f6f9; }
-  .login-card { background: #fff; border-radius: 20px; padding: 32px 24px; width: 100%; max-width: 400px;
-                box-shadow: var(--bayang); text-align: center; }
-  .login-card .logo-box { margin: 0 auto 16px; display: inline-block; background: var(--kuning); padding: 10px 14px; border-radius: 12px; }
-  .login-card img { height: 100px; width: auto; display: block; margin: 0 auto; }
-  .login-card h2 { margin: 0 0 8px; font-size: 22px; font-weight: 800; color: var(--hitam); }
-  .login-card p { color: var(--abu); font-size: 14px; margin-bottom: 22px; }
-  .medan { margin-bottom: 14px; text-align: left; }
-  .medan label { display: block; font-weight: 700; font-size: 13px; margin-bottom: 6px; color: var(--hitam); text-transform: uppercase; letter-spacing: .4px; }
-  .isi { width: 100%; padding: 11px 13px; border-radius: 10px; border: 1.5px solid var(--line); font-size: 14px; background: #fff; color: var(--hitam); }
-  .pesan-galat { margin: 0 0 14px; padding: 11px 13px; border-radius: 10px; background: #fee2e2; color: var(--merah);
-                 font-weight: 600; font-size: .9rem; display: none; }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0;
          background: linear-gradient(180deg, var(--kuning-tua), var(--kuning)); color: var(--hitam);
-         padding: 11px 20px; border-radius: 10px; font-weight: 800; font-size: 15px; cursor: pointer;
-         box-shadow: 0 2px 6px rgba(180,83,9,.28), inset 0 1px 0 rgba(255,255,255,.4);
-         transition: filter .15s, transform .15s; }
-  .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
-  .btn:active { transform: translateY(0); }
-  .btn.penuh { width: 100%; padding: 13px 20px; }
-  .btn.netral { background: #fff; border: 1.5px solid var(--line); color: var(--hitam); box-shadow: none; }
+         padding: 10px 18px; border-radius: var(--radius-k); font-weight: 800; font-size: .92rem; cursor: pointer;
+         box-shadow: 0 1px 2px rgba(180,83,9,.28), inset 0 1px 0 rgba(255,255,255,.4);
+         transition: filter .15s, transform .15s, box-shadow .15s; }
+  .btn:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 3px 10px -3px rgba(180,83,9,.4), inset 0 1px 0 rgba(255,255,255,.4); }
+  .btn:active { transform: translateY(0); filter: brightness(.95); }
+  .btn.garis { background: transparent; color: var(--kuning-tua); border: 1.5px solid var(--kuning-tua); box-shadow: none; }
+  .btn.garis:hover { background: var(--soft); filter: none; }
+  .btn.netral { background: #fff; color: var(--hitam); border: 1.5px solid var(--line); box-shadow: none; }
   .btn.netral:hover { border-color: var(--abu); filter: none; }
+  .btn.penuh { width: 100%; padding: 13px 18px; }
+  .btn.kecil { padding: 7px 13px; font-size: .84rem; border-radius: 10px; }
   .btn.bahaya { background: #fee2e2; color: var(--merah); border-color: var(--merah); box-shadow: none; }
   .btn.bahaya:hover { background: #fecaca; filter: none; }
-  .btn.hijau { background: linear-gradient(180deg, #15803d, #16a34a); color: #fff; }
+  .btn.hijau { background: linear-gradient(180deg, #15803d, #16a34a); color: #fff; box-shadow: 0 1px 2px rgba(22,163,74,.28), inset 0 1px 0 rgba(255,255,255,.3); }
+  .sel, .isi { width: 100%; padding: 11px 13px; border-radius: var(--radius-k); border: 1.5px solid var(--line);
+               background: #fff; font-size: .92rem; transition: border-color .15s, box-shadow .15s; }
+  .sel:focus, .isi:focus { outline: none; border-color: var(--kuning-tua); box-shadow: 0 0 0 3.5px rgba(250,204,21,.18); }
+  ::placeholder { color: var(--abu); opacity: .8; }
 
-  /* ===== App ===== */
+  /* Login popup (modal) */
+  .modal { position: fixed; inset: 0; background: rgba(17,24,39,.55); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 60; }
+  .modal.open { display: grid; place-items: center; }
+  .kotak { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 32px 24px; width: 100%; max-width: 400px;
+           box-shadow: 0 24px 60px -20px rgba(17,24,39,.45); text-align: center; }
+  .kotak .logo-box { margin: 0 auto 18px; display: inline-block; background: var(--kuning); padding: 10px 14px; border-radius: 14px; }
+  .kotak img { height: 100px; width: auto; display: block; margin: 0 auto; }
+  .kotak h3 { margin: 0 0 8px; font-size: 1.35rem; font-weight: 800; color: var(--hitam); }
+  .kotak p { color: var(--abu); font-size: .92rem; margin-bottom: 20px; }
+  .pesan-galat { margin: 0 0 16px; padding: 11px 13px; border-radius: var(--radius-k); background: #fee2e2; color: var(--merah);
+                 font-weight: 700; font-size: .9rem; display: none; }
+  .medan { margin-bottom: 14px; text-align: left; }
+  .medan label { display: block; font-weight: 700; font-size: .88rem; margin-bottom: 6px; color: var(--hitam);
+                 text-transform: uppercase; letter-spacing: .4px; }
+  .kotak .tombol { display: flex; gap: 10px; justify-content: center; margin-top: 6px; }
+
+  /* App shell */
   #app { display: none; }
   .app { max-width: 1100px; margin: 0 auto; padding: 20px; min-height: 100vh; }
   .container { max-width: 1100px; margin: 0 auto; padding: 16px; }
+
+  header { background: linear-gradient(90deg, var(--kuning-tua), var(--kuning)); color: var(--hitam);
+           padding: 14px 20px; text-align: center; position: sticky; top: 0; z-index: 10; border-bottom: 1px solid rgba(0,0,0,.06); }
+  header .logo-box { display: inline-block; background: #fff; padding: 8px 14px; border-radius: 14px; margin-bottom: 8px; }
+  header img.logo { height: 120px; width: auto; display: block; margin: 0 auto; }
+  header h1 { font-size: 20px; font-weight: 800; color: var(--hitam); }
+  .header-clock { margin-top: 6px; font-size: 15px; font-weight: 800; color: var(--hitam); }
+  .home-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--hitam);
+               font-weight: 800; margin: 14px 0 10px; }
+  .home-link img { width: 20px; height: 20px; display: block; }
+
+  /* Hero: jam + tanggal */
+  .hero { background: radial-gradient(120% 150% at 88% -30%, rgba(250,204,21,.12), transparent 52%),
+                        linear-gradient(135deg, var(--kuning-tua) 0%, #9a4a00 55%, #7c3a00 100%);
+          color: var(--hitam); border-radius: 20px; padding: 26px 28px 22px; box-shadow: var(--bayang); }
+  .hero-atas { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .sapa { color: rgba(17,24,39,.75); font-weight: 600; }
+  .tanggal { font-size: 1.15rem; font-weight: 800; margin-top: 2px; color: var(--hitam); }
+  .jam { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; }
+  .jam .angka { font-size: clamp(2.6rem, 7vw, 4.2rem); font-weight: 800; line-height: 1; letter-spacing: -1px; font-variant-numeric: tabular-nums; color: var(--hitam); }
+  .jam .angka .d { display: inline-block; width: .64em; text-align: center; }
+  .jam .angka .t { display: inline-block; width: .3em; text-align: center; opacity: .7; }
+  .jam .zona { font-weight: 800; color: rgba(17,24,39,.7); }
+  .hero-kanan { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .hero-kanan .meta { color: rgba(17,24,39,.72); font-size: .86rem; font-weight: 700; }
+  .terdaftar { margin-top: 10px; color: rgba(17,24,39,.7); font-size: .9rem; font-weight: 700; }
+
+  /* Ringkasan */
+  .ringkas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #fff; border: 1px solid var(--line);
+             border-radius: var(--radius); box-shadow: var(--bayang); margin-top: 16px; overflow: hidden; }
+  .ringkas .it { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-left: 1px solid var(--line); min-width: 0; }
+  .ringkas .it:first-child { border-left: 0; }
+  .ringkas .ikon { width: 40px; height: 40px; border-radius: 12px; background: var(--soft); color: var(--kuning-tua); display: grid; place-items: center; }
+  .ringkas .angka { font-size: 1.7rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--kuning-tua); }
+  .ringkas .nama { font-size: .84rem; font-weight: 700; color: var(--hitam); }
+  .ringkas .ket { font-size: .76rem; color: var(--abu); }
+
+  /* Dua kolom */
+  .kolom { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr); gap: 18px; margin-top: 22px; align-items: start; }
+  @media (max-width: 900px) { .kolom { grid-template-columns: minmax(0, 1fr); } }
+  .bagian h2 { margin: 0 0 2px; font-size: 1.15rem; font-weight: 800; color: var(--hitam); }
+  .bagian .sub { margin: 0 0 14px; color: var(--abu); font-size: .9rem; }
+  .daftar { display: flex; flex-direction: column; gap: 12px; }
+
+  .sesi { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--bayang); }
+  .sesi.sorot { animation: sorot 1.2s ease; }
+  @keyframes sorot { 0%, 60% { box-shadow: 0 0 0 3px var(--kuning-tua); } 100% { box-shadow: var(--bayang); } }
+  .sesi-atas { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .sesi-judul { font-weight: 800; font-size: 1.05rem; color: var(--hitam); }
+  .jenis { display: inline-block; margin-left: 8px; font-size: .72rem; font-weight: 800; padding: 2px 9px; border-radius: 99px;
+           background: #e7eeff; color: #2a5fa8; vertical-align: 2px; }
+  .info { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0 12px; color: var(--abu); font-size: .88rem; font-weight: 700; }
+  .info span { display: inline-flex; align-items: center; gap: 6px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; font-size: .78rem; font-weight: 800; white-space: nowrap; }
+  .badge.Hadir { background: #dcfce7; color: #15803d; }
+  .badge.Izin { background: var(--soft); color: var(--kuning-tua); }
+  .badge.Sakit { background: #fee2e2; color: var(--merah); }
+  .badge.Alfa { background: #fee2e2; color: var(--merah); }
+  .bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; background: #efeaeb; }
+  .seg.hijau { background: #16a34a; } .seg.kuning { background: #D69A1B; } .seg.abu { background: #7c6e72; } .seg.merah { background: var(--merah); }
+  .hitung { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 10px 0 0; font-size: .86rem; font-weight: 700; }
+  .hitung span { display: inline-flex; align-items: center; gap: 6px; }
+  .hitung b { font-weight: 800; font-variant-numeric: tabular-nums; }
+  .hitung i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .aksi { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  .aksi .sel { max-width: 250px; }
+
+  .kosong { background: #fff; border: 1.5px dashed var(--line); border-radius: var(--radius); padding: 22px; color: var(--abu); }
+
+  .umpan { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); list-style: none; margin: 0; padding: 4px 0; box-shadow: var(--bayang); }
+  .umpan li { display: flex; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); }
+  .umpan li:first-child { border-top: 0; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .82rem; flex: none;
+            background: #f5f5f0; color: var(--abu); }
+  .umpan .isi-u { flex: 1; min-width: 0; }
+  .umpan .nm { font-weight: 800; overflow-wrap: anywhere; color: var(--hitam); }
+  .umpan .sb { color: var(--abu); font-size: .84rem; overflow-wrap: anywhere; }
+  .umpan .kn { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .umpan .wk { font-weight: 800; font-size: .86rem; font-variant-numeric: tabular-nums; color: var(--hitam); }
+
+  /* Tabel */
   .card { background: #fff; border-radius: var(--radius); padding: 18px; margin-bottom: 14px; box-shadow: var(--bayang); }
   .card h3 { margin: 0 0 12px; font-size: 16px; font-weight: 800; color: var(--hitam); }
   .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 12px; }
-  .stat { background: var(--soft); border-radius: 12px; padding: 14px; text-align: center; }
-  .stat b { display: block; font-size: 26px; color: var(--kuning-tua); font-weight: 800; }
-  .stat span { font-size: 12px; color: var(--abu); }
   .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
-  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
-  .badge.Hadir { background: #dcfce7; color: #15803d; }
-  .badge.Izin { background: #fef3c7; color: var(--kuning-tua); }
-  .badge.Sakit { background: #fee2e2; color: var(--merah); }
-  .badge.Alfa { background: #fee2e2; color: var(--merah); }
+  .table-wrap { max-height: 420px; overflow: auto; border-radius: 10px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th, td { border: 1px solid var(--line); padding: 8px; text-align: left; }
   th { background: var(--kuning); color: var(--hitam); font-weight: 800; text-transform: uppercase; font-size: 11px; letter-spacing: .4px; }
   tr:hover td { background: #fef9c3; }
-  .table-wrap { max-height: 420px; overflow: auto; border-radius: 10px; }
-  .home-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--hitam); font-weight: 800; margin-bottom: 10px; }
-  .home-link img { width: 20px; height: 20px; }
-  .aksi { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
-  .kaki { margin-top: 20px; font-size: 12px; color: var(--abu); text-align: center; }
 
-  /* Jam header */
-  .header-clock { margin-top: 6px; font-size: 14px; font-weight: 700; color: var(--hitam); }
+  .kaki { margin-top: 20px; color: var(--abu); font-size: .78rem; text-align: center; }
 
-  @media (max-width: 600px) { table { font-size: 11px; } .stat b { font-size: 22px; } }
+  @media (max-width: 900px) {
+    .app { padding: 14px 14px 100px; }
+    .hero { padding: 18px 16px 16px; border-radius: 16px; }
+    .ringkas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ringkas .it:nth-child(n+3) { border-top: 1px solid var(--line); }
+  }
 </style>
 </head>
 <body>
 
-<!-- ===== Login ===== -->
-<section id="login">
-  <div class="login-card">
+<!-- ===== Login popup ===== -->
+<div class="modal" id="mAdmin">
+  <div class="kotak">
     <div class="logo-box"><img src="logo.png" alt="Abdi Atletik" onerror="this.parentElement.style.display='none'"></div>
-    <h2>Masuk Admin</h2>
+    <h3>Masuk Admin</h3>
     <p>Kelola data atlet, pelatih, dan absensi.</p>
     <p id="galatMasuk" class="pesan-galat" role="alert"></p>
     <form id="formMasuk" autocomplete="on">
@@ -109,12 +188,14 @@
         <label>Password</label>
         <input id="inSandi" class="isi" type="password" autocomplete="current-password" required>
       </div>
-      <button id="btnMasuk" class="btn penuh" type="submit">Masuk</button>
+      <div class="tombol">
+        <button type="button" class="btn netral kecil" onclick="document.getElementById('mAdmin').classList.remove('open')">Batal</button>
+        <button type="submit" class="btn penuh">Masuk</button>
+      </div>
     </form>
   </div>
-</section>
+</div>
 
-<!-- ===== Aplikasi Admin ===== -->
 <div id="app">
   <header>
     <div class="logo-box"><img src="logo.png" alt="Abdi Atletik" class="logo" onerror="this.parentElement.style.display='none'"></div>
@@ -122,23 +203,49 @@
     <div class="header-clock" id="clock"></div>
   </header>
   <div class="container">
-    <div class="home-link" onclick="location.href='index.html'"><img src="home.png" alt="home" style="display:block">Beranda</div>
+    <a href="index.html" class="home-link"><img src="home.png" alt="home">Beranda</a>
 
-    <div class="stats" id="stats"></div>
+    <section class="hero" aria-label="Jam dan tanggal">
+      <div class="hero-atas">
+        <div>
+          <div class="sapa" id="sapa">Selamat datang</div>
+          <div class="tanggal" id="tanggal">&nbsp;</div>
+          <div class="jam"><span class="angka" id="jam" aria-live="off"></span></div>
+          <div class="terdaftar" id="terdaftar"></div>
+        </div>
+        <div class="hero-kanan">
+          <button class="btn netral kecil" id="btnSegarkan">Perbarui</button>
+          <div class="meta" id="meta">Memuat data…</div>
+        </div>
+      </div>
+    </section>
 
-    <div class="filters">
-      <input id="fDate" type="date">
-      <select id="fRole"><option value="">Semua Role</option><option value="atlet">Atlet</option><option value="pelatih">Pelatih</option></select>
-      <select id="fStatus"><option value="">Semua Status</option><option>Hadir</option><option>Izin</option><option>Sakit</option><option>Alfa</option></select>
-      <button class="btn netral kecil" onclick="loadAll()">Muat ulang</button>
+    <section class="ringkas" id="ringkas" aria-label="Ringkasan hari ini"></section>
+
+    <div class="kolom">
+      <section class="bagian">
+        <h2>Sesi latihan</h2>
+        <p class="sub">Buka sesi supaya atlet dan pelatih bisa absen. Tutup saat kegiatan selesai.</p>
+        <div class="daftar" id="daftarSesi"></div>
+      </section>
+      <section class="bagian">
+        <h2>Absen terbaru</h2>
+        <p class="sub">Muncul otomatis begitu ada yang absen dengan wajah.</p>
+        <ul class="umpan" id="umpan"></ul>
+      </section>
     </div>
 
     <div class="card">
+      <h3>Absensi</h3>
       <div class="row">
-        <button class="btn" onclick="loadAll()">🔄 Refresh</button>
-        <button class="btn netral" onclick="exportCSV()">⬇️ Export CSV</button>
-        <button class="btn bahaya" onclick="hapusSemuaAbsensi()">🗑️ Hapus Semua Absensi</button>
-        <button class="btn bahaya" onclick="resetDatabase()">☠️ Reset Database (Semua)</button>
+        <button class="btn netral kecil" onclick="loadAll()">Muat ulang</button>
+        <button class="btn garis kecil" onclick="exportCSV()">Unduh CSV</button>
+        <button class="btn bahaya kecil" onclick="hapusSemuaAbsensi()">Hapus Semua Absensi</button>
+      </div>
+      <div class="filters">
+        <input id="fDate" type="date">
+        <select id="fRole"><option value="">Semua Role</option><option value="atlet">Atlet</option><option value="pelatih">Pelatih</option></select>
+        <select id="fStatus"><option value="">Semua Status</option><option>Hadir</option><option>Izin</option><option>Sakit</option><option>Alfa</option></select>
       </div>
       <div class="table-wrap">
         <table id="tblAbsen">
@@ -153,7 +260,7 @@
       <div class="row" style="margin-bottom:8px">
         <button class="btn hijau" onclick="openSesi()">Buka Sesi</button>
         <button class="btn bahaya" onclick="closeSesi()">Tutup Sesi</button>
-        <span id="sesiInfo" style="margin-left:8px;font-size:13px;color:var(--abu);font-weight:700"></span>
+        <span id="sesiInfo" style="margin-left:8px;font-size:13px;color:var(--abu);font-weight:800"></span>
       </div>
       <p style="font-size:12px;color:var(--abu);margin-top:4px">Saat sesi ditutup, atlet terdaftar yang belum absen otomatis ditandai Alfa.</p>
     </div>
@@ -163,17 +270,21 @@
       <div class="table-wrap"><table id="tblAtlet"><thead><tr><th>ID</th><th>Nama</th><th>Aksi</th></tr></thead><tbody></tbody></table></div>
       <h3 style="margin-top:14px">Pelatih Terdaftar</h3>
       <div class="table-wrap"><table id="tblPelatih"><thead><tr><th>ID</th><th>Nama</th><th>Aksi</th></tr></thead><tbody></tbody></table></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn bahaya" onclick="resetDatabase()">☠️ Reset Database (Semua)</button>
+      </div>
     </div>
 
-    <div class="kaki">Dashboard admin v2.1 &bull; Data otomatis terupdate &bull; Abdi Atletik</div>
+    <div class="kaki">Dashboard admin v2.1 &bull; Abdi Atletik</div>
   </div>
 </div>
+
+<div id="toast" style="position:fixed;left:50%;bottom:84px;transform:translateX(-50%);max-width:min(92vw,460px);padding:12px 18px;border-radius:12px;font-weight:800;z-index:70;background:#16a34a;color:#fff;box-shadow:0 12px 30px -12px rgba(22,163,74,.5);display:none"></div>
 
 <script>
 const BACKEND = "https://script.google.com/macros/s/AKfycbxxf-Z3tpn5CmvofgzoRxUjg0zBrN1debqhtw38jS5q0CACZ2RBYLrsNqexdurEf2-m/exec";
 let allData = [], atletData = [], pelatihData = [];
 
-// ---------- Jam realtime ----------
 function pad(n){return String(n).padStart(2,'0');}
 function tick(){
   const d=new Date();
@@ -181,24 +292,8 @@ function tick(){
 }
 setInterval(tick,1000); tick();
 
-// ---------- Navigasi ----------
-document.getElementById('formMasuk').onsubmit = async(e)=>{
-  e.preventDefault();
-  const u=document.getElementById('inUser').value.trim();
-  const p=document.getElementById('inSandi').value.trim();
-  const err=document.getElementById('galatMasuk');
-  if(u==='admin123' && p==='atletik2026'){
-    err.style.display='none';
-    document.getElementById('login').style.display='none';
-    document.getElementById('app').style.display='block';
-    loadAll();
-  } else {
-    err.textContent='Username/password salah.';
-    err.style.display='block';
-  }
-};
+function toast(t,g){ const el=document.getElementById('toast'); el.textContent=t; el.style.background = g?'#dc2626':'#16a34a'; el.style.display='block'; setTimeout(()=>el.style.display='none', g?6500:3200); }
 
-// ---------- Backend ----------
 async function panggil(params){
   const q=new URLSearchParams(params); q.set('_t',Date.now());
   try{
@@ -213,7 +308,6 @@ async function panggil(params){
 }
 function aksi(nama,extra){return panggil(Object.assign({action:nama},extra||{}));}
 
-// ---------- Load ----------
 async function loadAll(){
   const [a,p,b,s]=await Promise.all([
     aksi('list',{role:'atlet'}),
@@ -236,43 +330,81 @@ async function loadAll(){
   const openSes=(s.data||[]).filter(x=>x.status==='Buka');
   info.textContent=openSes.length?'Sesi sedang BUKA':'Sesi TUTUP';
   info.style.color=openSes.length?'#15803d':'#dc2626';
+  document.getElementById('meta').textContent='Terbaru '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
 }
 
 function renderAll(){
-  renderStats();
-  renderAtlet();
-  renderPelatih();
-  renderAbsen();
+  renderRingkasan(); renderSesi(); renderUmpan(); renderAtlet(); renderPelatih(); renderAbsen();
 }
-
-function renderStats(){
+function renderRingkasan(){
   const today=new Date().toISOString().slice(0,10);
   const h=allData.filter(x=>x.tanggal===today && x.status==='Hadir').length;
   const i=allData.filter(x=>x.tanggal===today && x.status==='Izin').length;
   const ss=allData.filter(x=>x.tanggal===today && x.status==='Sakit').length;
   const al=allData.filter(x=>x.tanggal===today && x.status==='Alfa').length;
-  document.getElementById('stats').innerHTML=`
-    <div class="stat"><b>${h}</b><span>Hadir</span></div>
-    <div class="stat"><b>${i}</b><span>Izin</span></div>
-    <div class="stat"><b>${ss}</b><span>Sakit</span></div>
-    <div class="stat"><b>${al}</b><span>Alfa</span></div>
-    <div class="stat"><b>${allData.length}</b><span>Total</span></div>
+  document.getElementById('ringkas').innerHTML=`
+    <div class="it"><div class="ikon"><span style="width:20px;height:20px">◆</span></div><div><div class="angka">${h}</div><div class="nama">Hadir</div><div class="ket">Hari ini</div></div></div>
+    <div class="it"><div class="ikon"><span style="width:20px;height:20px">◆</span></div><div><div class="angka">${i}</div><div class="nama">Izin</div><div class="ket">Hari ini</div></div></div>
+    <div class="it"><div class="ikon"><span style="width:20px;height:20px">◆</span></div><div><div class="angka">${ss}</div><div class="nama">Sakit</div><div class="ket">Hari ini</div></div></div>
+    <div class="it"><div class="ikon"><span style="width:20px;height:20px">◆</span></div><div><div class="angka">${al}</div><div class="nama">Alfa</div><div class="ket">Hari ini</div></div></div>
   `;
+  document.getElementById('terdaftar').textContent=`${atletData.length} atlet • ${pelatihData.length} pelatih terdaftar`;
 }
-
+function renderSesi(){
+  const d=new Date();
+  const hari=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][d.getDay()];
+  const jadwal={Senin:'15:00 – Hitam',Selasa:'15:00 – Merah',Rabu:'15:00 – Hitam',Sabtu:'05:50 – Merah'};
+  const jad=jadwal[hari]||'Tidak ada jadwal';
+  document.getElementById('daftarSesi').innerHTML=`
+    <div class="sesi">
+      <div class="sesi-atas">
+        <div>
+          <div class="sesi-judul">Sesi ${hari} <span class="jenis">• ${jad}</span></div>
+          <div class="info" id="infoSesi"></div>
+        </div>
+      </div>
+      <div class="aksi">
+        <button class="btn hijau" onclick="openSesi()">Buka Sesi</button>
+        <button class="btn bahaya" onclick="closeSesi()">Tutup Sesi</button>
+        <span id="sesiStatus" style="font-weight:800;font-size:.9rem"></span>
+      </div>
+    </div>
+  `;
+  const info=document.getElementById('infoSesi');
+  const st=document.getElementById('sesiStatus');
+  aksi('sesi').then(r=>{
+    const today=new Date().toISOString().slice(0,10);
+    const openSes=(r.data||[]).filter(x=>x.tanggal===today && x.status==='Buka');
+    info.innerHTML=openSes.map(x=>`<span><b>${x.tanggal}</b> ${x.buka||'—'} – ${x.tutup||'—'}</span>`).join('')||'<span>Belum ada sesi hari ini.</span>';
+    if(openSes.length){ st.textContent='Sesi BUKA'; st.style.color='#15803d'; }
+    else { st.textContent='Sesi TUTUP'; st.style.color='#dc2626'; }
+  });
+}
+function renderUmpan(){
+  const today=new Date().toISOString().slice(0,10);
+  const recent=allData.filter(x=>x.tanggal===today).sort((a,b)=>(b.jam||'').localeCompare(a.jam||'')).slice(0,8);
+  const el=document.getElementById('umpan');
+  if(!recent.length){ el.innerHTML='<li style="padding:16px;color:var(--abu)">Belum ada absensi hari ini.</li>'; return; }
+  el.innerHTML=recent.map(x=>{
+    const inisial=String(x.nama||'?').trim().split(/\s+/).map(n=>n[0]).join('').toUpperCase()||'?';
+    return `<li>
+      <div class="avatar">${inisial}</div>
+      <div class="isi-u"><div class="nm">${x.nama}</div><div class="sb">${x.peran} • ${x.pelatih||'-'} • jersey ${x.jersey}</div></div>
+      <div class="kn"><div class="wk">${x.jam}</div><span class="badge ${x.status}">${x.status}</span></div>
+    </li>`;
+  }).join('');
+}
 function renderAtlet(){
   const tb=document.querySelector('#tblAtlet tbody');
   tb.innerHTML=atletData.map(x=>`<tr>
-    <td>${x.id.slice(0,8)}</td>
-    <td>${x.nama}</td>
+    <td>${x.id.slice(0,8)}</td><td>${x.nama}</td>
     <td><button class="btn bahaya kecil" onclick="delPerson('${x.id}','atlet')">Hapus</button></td>
   </tr>`).join('');
 }
 function renderPelatih(){
   const tb=document.querySelector('#tblPelatih tbody');
   tb.innerHTML=pelatihData.map(x=>`<tr>
-    <td>${x.id.slice(0,8)}</td>
-    <td>${x.nama}</td>
+    <td>${x.id.slice(0,8)}</td><td>${x.nama}</td>
     <td><button class="btn bahaya kecil" onclick="delPerson('${x.id}','pelatih')">Hapus</button></td>
   </tr>`).join('');
 }
@@ -285,7 +417,7 @@ function renderAbsen(){
     if(role && x.peran!==role) return false;
     if(status && x.status!==status) return false;
     return true;
-  });
+  }).sort((a,b)=>(b.jam||'').localeCompare(a.jam||''));
   const tb=document.querySelector('#tblAbsen tbody');
   tb.innerHTML=data.map(x=>`<tr>
     <td>${x.nama}</td><td>${x.peran}</td><td>${x.pelatih||'-'}</td>
@@ -294,37 +426,34 @@ function renderAbsen(){
     <td><button class="btn bahaya kecil" onclick="delAbsen('${x.id}')">Hapus</button></td>
   </tr>`).join('');
 }
-
 document.getElementById('fDate').addEventListener('change',renderAbsen);
 document.getElementById('fRole').addEventListener('change',renderAbsen);
 document.getElementById('fStatus').addEventListener('change',renderAbsen);
 
-// ---------- Aksi ----------
 async function delAbsen(id){
   if(!confirm('Hapus data absensi ini?')) return;
-  await aksi('delete',{id});
+  const r=await aksi('delete',{id});
+  if(!r.ok){ toast('Gagal hapus: '+(r.error||''), true); return; }
   loadAll();
 }
 async function delPerson(id,role){
   if(!confirm('Hapus orang ini?')) return;
-  await aksi('deleteperson',{id,role});
+  const r=await aksi('deleteperson',{id,role});
+  if(!r.ok){ toast('Gagal hapus: '+(r.error||''), true); return; }
   loadAll();
 }
 async function hapusSemuaAbsensi(){
-  if(!confirm('Hapus SEMUA data absensi? Tindakan tidak dapat dibatalkan.')) return;
+  if(!confirm('Hapus SEMUA data absensi? Tidak dapat dibatalkan.')) return;
   const ids=allData.map(x=>x.id);
   for(const id of ids) await aksi('delete',{id});
-  loadAll();
+  loadAll(); toast('Semua absensi dihapus.');
 }
 async function resetDatabase(){
-  if(!confirm('RESET SELURUH DATABASE? Semua atlet, pelatih, dan absensi akan dihapus permanen.')) return;
-  if(!confirm('Yakin? Ini tidak dapat dibatalkan.')) return;
-  // Hapus semua baris di masing-masing sheet via delete (per row) — gabungkan ke aksi khusus jika ada.
-  // Di sini kita hapus atlet, pelatih, absensi satu per satu.
-  for(const x of atletData) await aksi('deleteperson',{id:x.id,role:'atlet'});
-  for(const x of pelatihData) await aksi('deleteperson',{id:x.id,role:'pelatih'});
-  for(const x of allData) await aksi('delete',{id:x.id});
-  loadAll();
+  if(!confirm('RESET SELURUH DATABASE? Atlet, pelatih, dan absensi akan dihapus permanen.')) return;
+  if(!confirm('Yakin sekali lagi? Tidak dapat dibatalkan.')) return;
+  const r = await aksi('reset');
+  if(!r.ok){ toast('Gagal reset: '+(r.error||''), true); return; }
+  loadAll(); toast('Database direset.');
 }
 async function exportCSV(){
   const date=document.getElementById('fDate').value;
@@ -347,6 +476,25 @@ async function closeSesi(){
   if(!confirm('Tutup sesi latihan? Atlet yang belum absen akan ditandai Alfa.')) return;
   await aksi('closesesi');loadAll();
 }
+document.getElementById('btnSegarkan').onclick=loadAll;
+
+// ---------- Login popup ----------
+function enterApp(){ document.getElementById('mAdmin').classList.remove('open'); document.getElementById('app').style.display='block'; loadAll(); }
+document.getElementById('formMasuk').onsubmit=async(e)=>{
+  e.preventDefault();
+  const u=document.getElementById('inUser').value.trim();
+  const p=document.getElementById('inSandi').value.trim();
+  const err=document.getElementById('galatMasuk');
+  if(u==='admin123' && p==='atletik2026'){
+    err.style.display='none';
+    sessionStorage.setItem('adminLogin','1');
+    enterApp();
+  } else {
+    err.textContent='Username/password salah.';
+    err.style.display='block';
+  }
+};
+if(sessionStorage.getItem('adminLogin')==='1') enterApp();
 </script>
 </body>
 </html>
